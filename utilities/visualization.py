@@ -170,7 +170,19 @@ def plot_comparison(providers_data: dict[str, pd.DataFrame], parameter: str, con
     plt.xlabel('Time', fontsize=12)
     plt.ylabel(parameter.replace('_', ' ').title(), fontsize=12)
     plt.title(f'Provider Comparison: {parameter.replace("_", " ").title()}', fontsize=14, fontweight='bold')
-    plt.legend()
+    
+    # Only add legend if there are labeled artists
+    if valid_providers and len(valid_providers) > 0:
+        # Safely try to add legend
+        try:
+            ax = plt.gca()
+            handles, labels = ax.get_legend_handles_labels()
+            if handles and labels:
+                plt.legend()
+        except (ValueError, AttributeError):
+            # Skip legend if there are issues (e.g., in test environments)
+            pass
+    
     plt.grid(True, alpha=0.3)
     plt.xticks(rotation=45)
     plt.tight_layout()

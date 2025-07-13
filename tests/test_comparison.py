@@ -36,7 +36,7 @@ def mock_providers():
     with patch('utilities.comparison.MeteostatProvider') as MockMeteostatProvider, \
          patch('utilities.comparison.OpenMeteoWeatherDataProvider') as MockOpenMeteoWeatherDataProvider:
 
-        # Configure mock MeteostatProvider
+        # Configure mock MeteostatProvider (not async)
         mock_meteostat_instance = Mock()
         mock_meteostat_instance.get_provider_info.return_value = {'name': 'Meteostat', 'available': True}
         mock_meteostat_instance.fetch_weather_data.return_value = {
@@ -50,6 +50,8 @@ def mock_providers():
             'temperature_2m': [5.0, 5.5],
             'relative_humidity_2m': [80.0, 81.0]
         })
+        # Ensure no async behavior in this mock
+        mock_meteostat_instance._get_weather_async = None
         MockMeteostatProvider.return_value = mock_meteostat_instance
 
         # Configure mock OpenMeteoWeatherDataProvider
