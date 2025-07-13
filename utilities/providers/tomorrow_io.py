@@ -92,7 +92,10 @@ class TomorrowIOProvider(WeatherDataProvider):
             if not timelines:
                 raise KeyError("No timeline data found in response")
             
-            intervals = timelines[0].get('intervals', [])
+            if 'intervals' not in timelines[0]:
+                raise KeyError("Missing expected key in Tomorrow.io response: 'intervals'")
+            
+            intervals = timelines[0]['intervals']
             
             processed_data = []
             for interval in intervals:
@@ -114,4 +117,8 @@ class TomorrowIOProvider(WeatherDataProvider):
             
             return pd.DataFrame(processed_data)
         except (KeyError, IndexError) as e:
-            raise KeyError(f"Missing expected key in Tomorrow.io response: {e}") from e
+            if "Missing expected key in Tomorrow.io response:" in str(e):
+                # Re-raise the original KeyError without double-wrapping
+                raise e
+            else:
+                raise KeyError(f"Missing expected key in Tomorrow.io response: {e}") from e

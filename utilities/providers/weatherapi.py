@@ -123,7 +123,10 @@ class WeatherAPIProvider(WeatherDataProvider):
         try:
             processed_data = []
             
-            forecast_days = raw_data.get("forecast", {}).get("forecastday", [])
+            if "forecast" not in raw_data:
+                raise KeyError("Missing expected key in WeatherAPI response: 'forecast'")
+            
+            forecast_days = raw_data["forecast"].get("forecastday", [])
             
             for day in forecast_days:
                 hours = day.get("hour", [])

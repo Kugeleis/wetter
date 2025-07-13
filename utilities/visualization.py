@@ -90,7 +90,18 @@ def plot_all_parameters(df: pd.DataFrame, title: str, config: Box | None = None)
     if n_rows == 1:
         axes = [axes] if n_cols == 1 else axes
     else:
-        axes = axes.flatten()
+        # Handle both numpy arrays and lists
+        if hasattr(axes, 'flatten'):
+            axes = axes.flatten()
+        elif isinstance(axes, list):
+            # If it's already a list, flatten it if nested
+            flat_axes = []
+            for ax in axes:
+                if isinstance(ax, list):
+                    flat_axes.extend(ax)
+                else:
+                    flat_axes.append(ax)
+            axes = flat_axes
     
     for i, col in enumerate(numerical_cols):
         ax = axes[i]
@@ -220,7 +231,18 @@ def create_summary_dashboard(df: pd.DataFrame, provider_name: str, config: Box |
     elif n_rows == 1:
         axes = axes if n_cols > 1 else [axes]
     else:
-        axes = axes.flatten()
+        # Handle both numpy arrays and lists
+        if hasattr(axes, 'flatten'):
+            axes = axes.flatten()
+        elif isinstance(axes, list):
+            # If it's already a list, flatten it if nested
+            flat_axes = []
+            for ax in axes:
+                if isinstance(ax, list):
+                    flat_axes.extend(ax)
+                else:
+                    flat_axes.append(ax)
+            axes = flat_axes
     
     for i, (param_type, column) in enumerate(key_params):
         ax = axes[i]

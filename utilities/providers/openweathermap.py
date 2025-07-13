@@ -113,9 +113,12 @@ class OpenWeatherMapProvider(WeatherDataProvider):
             if "list" in raw_data:
                 # Forecast or historical data
                 weather_data = raw_data["list"]
-            else:
+            elif "data" in raw_data:
                 # Historical timemachine data
-                weather_data = raw_data.get("data", [])
+                weather_data = raw_data["data"]
+            else:
+                # Missing expected keys
+                raise KeyError(f"Missing expected key in API response: expected 'list' or 'data', got {list(raw_data.keys())}")
             
             processed_data = []
             for item in weather_data:

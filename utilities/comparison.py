@@ -125,7 +125,7 @@ def analyze_provider_differences(results: dict[str, pd.DataFrame], parameter: st
     
     for name, df in results.items():
         if parameter in df.columns and 'time' in df.columns:
-            df_times = set(df['time'].dt.floor('H'))  # Round to nearest hour
+            df_times = set(df['time'].dt.floor('h'))  # Round to nearest hour
             if common_times is None:
                 common_times = df_times
             else:
@@ -147,7 +147,7 @@ def analyze_provider_differences(results: dict[str, pd.DataFrame], parameter: st
         values = {}
         for name, df in valid_providers:
             # Find closest time match
-            time_matches = df[df['time'].dt.floor('H') == time_point]
+            time_matches = df[df['time'].dt.floor('h') == time_point]
             if len(time_matches) > 0 and not pd.isna(time_matches[parameter].iloc[0]):
                 values[name] = time_matches[parameter].iloc[0]
         
@@ -173,14 +173,15 @@ def get_provider_info_comparison() -> dict[str, dict[str, Any]]:
     Returns:
         Dictionary with provider info for each available provider
     """
-    providers = {
-        "meteostat": MeteostatProvider(),
-        "open_meteo": OpenMeteoWeatherDataProvider(),
+    provider_classes = {
+        "meteostat": MeteostatProvider,
+        "open_meteo": OpenMeteoWeatherDataProvider,
     }
     
     info = {}
-    for name, provider in providers.items():
+    for name, provider_class in provider_classes.items():
         try:
+            provider = provider_class()
             if hasattr(provider, 'get_provider_info'):
                 info[name] = provider.get_provider_info()
             else:

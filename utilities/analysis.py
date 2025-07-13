@@ -315,23 +315,32 @@ def _assess_data_quality(df: pd.DataFrame) -> dict[str, float]:
     if len(df) == 0:
         return {'missing_percentage': 100.0, 'completeness': 0.0, 'temporal_coverage': 0.0}
     
-    # Missing data percentage
-    total_cells = len(df) * len(df.columns)
-    missing_cells = df.isnull().sum().sum()
-    missing_percentage = (missing_cells / total_cells) * 100
+    # Missing data percentage - exclude time column from calculation
+    data_columns = [col for col in df.columns if col != 'time']
+    if data_columns:
+        total_cells = len(df) * len(data_columns)
+        missing_cells = df[data_columns].isnull().sum().sum()
+        missing_percentage = (missing_cells / total_cells) * 100
+    else:
+        missing_percentage = 0.0
     completeness = 100 - missing_percentage
     
     # Temporal coverage (simplified)
     temporal_coverage = 100.0  # Assume full coverage for now
     if 'time' in df.columns and len(df) > 1:
-        time_diffs = pd.to_datetime(df['time']).diff().dropna()
-        if len(time_diffs) > 0:
-            # Check for consistent intervals
-            mode_interval = time_diffs.mode()
-            if len(mode_interval) > 0:
-                expected_intervals = len(time_diffs)
-                actual_intervals = (time_diffs == mode_interval.iloc[0]).sum()
-                temporal_coverage = (actual_intervals / expected_intervals) * 100
+        try:
+            time_series = pd.to_datetime(df['time'])
+            time_diffs = time_series.diff().dropna()
+            if len(time_diffs) > 0:
+                # Check for consistent intervals
+                mode_interval = time_diffs.mode()
+                if len(mode_interval) > 0:
+                    expected_intervals = len(time_diffs)
+                    actual_intervals = (time_diffs == mode_interval.iloc[0]).sum()
+                    temporal_coverage = (actual_intervals / expected_intervals) * 100
+        except Exception:
+            # If temporal analysis fails, assume full coverage
+            temporal_coverage = 100.0
     
     return {
         'missing_percentage': missing_percentage,

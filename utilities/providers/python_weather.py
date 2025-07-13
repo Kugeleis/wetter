@@ -108,18 +108,23 @@ class PythonWeatherProvider(WeatherDataProvider):
         try:
             processed_data = []
             
+            # Handle empty raw data
+            if not raw_data:
+                return pd.DataFrame()
+            
             # Process current weather if no forecasts available
             if not raw_data.get('forecasts'):
                 current = raw_data.get('current', {})
-                current_data = {
-                    'time': pd.to_datetime(datetime.now()),
-                    'temperature_2m': current.get('temperature'),
-                    'relative_humidity_2m': current.get('humidity'),
-                    'wind_speed_10m': current.get('wind_speed'),
-                    'pressure_msl': current.get('pressure'),
-                    'description': current.get('description')
-                }
-                processed_data.append(current_data)
+                if current:  # Only add if current data exists
+                    current_data = {
+                        'time': pd.to_datetime(datetime.now()),
+                        'temperature_2m': current.get('temperature'),
+                        'relative_humidity_2m': current.get('humidity'),
+                        'wind_speed_10m': current.get('wind_speed'),
+                        'pressure_msl': current.get('pressure'),
+                        'description': current.get('description')
+                    }
+                    processed_data.append(current_data)
             
             # Process forecast data
             for forecast in raw_data.get('forecasts', []):
