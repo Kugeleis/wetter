@@ -3,15 +3,13 @@ from utilities.configuration import load_config, get_provider_parameters, get_lo
 from box import Box
 import yaml
 import os
+import tempfile
 from pathlib import Path
 import matplotlib.pyplot as plt
 
-# Define the path to the dummy config file for testing
-TEST_CONFIG_PATH = Path(__file__).parent.parent / "weather_config.yaml"
-
 @pytest.fixture(scope="module")
 def temp_config_file():
-    # Ensure the dummy config file exists for tests
+    # Create a temporary config file for tests
     config_content = """
 location:
   latitude: 52.52
@@ -34,11 +32,16 @@ visualization:
     width: 10
     height: 5
 """
-    with open(TEST_CONFIG_PATH, "w", encoding="utf-8") as f:
+    # Create a temporary file that will be automatically cleaned up
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False, encoding="utf-8") as f:
         f.write(config_content)
-    yield
-    # Clean up the dummy config file after tests
-    os.remove(TEST_CONFIG_PATH)
+        temp_path = f.name
+    
+    yield temp_path
+    
+    # Clean up the temporary file
+    if os.path.exists(temp_path):
+        os.remove(temp_path)
 
 @pytest.fixture
 def mock_config():
@@ -61,7 +64,7 @@ def mock_config_with_placeholder():
     })
 
 def test_load_config_success(temp_config_file):
-    config = load_config(str(TEST_CONFIG_PATH))
+    config = load_config(temp_config_file)
     assert isinstance(config, Box)
     assert config.location.name == "Berlin"
 
@@ -71,12 +74,18 @@ def test_load_config_file_not_found():
 
 def test_load_config_malformed_yaml():
     malformed_content = "key: - value\n  another_key: value"
-    malformed_path = Path(__file__).parent / "malformed_config.yaml"
-    with open(malformed_path, "w", encoding="utf-8") as f:
+    # Use tempfile for malformed config test too
+    with tempfile.NamedTemporaryFile(mode="w", suffix=".yaml", delete=False, encoding="utf-8") as f:
         f.write(malformed_content)
-    with pytest.raises(yaml.YAMLError):
-        load_config(str(malformed_path))
-    os.remove(malformed_path)
+        malformed_path = f.name
+    
+    try:
+        with pytest.raises(yaml.YAMLError):
+            load_config(malformed_path)
+    finally:
+        # Always clean up the temporary file
+        if os.path.exists(malformed_path):
+            os.remove(malformed_path)
 
 def test_get_provider_parameters_success(mock_config):
     params = get_provider_parameters(mock_config, "test_provider")
