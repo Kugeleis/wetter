@@ -63,31 +63,42 @@ df = provider.process_weather_data(raw_data, ["temperature_2m"])
 ### Comparing Multiple Providers
 
 ```python
-from example_usage import compare_providers_demo
+# Load configuration
+from utilities.notebook_utils import load_config, get_location_info, get_date_range
+config = load_config()
 
 # Compare data from multiple sources
-compare_providers_demo()
+# See provider_comparison_notebook.ipynb for detailed examples
 ```
 
 ## Installation
 
-### Core Dependencies
+This project uses [uv](https://docs.astral.sh/uv/) for dependency management.
+
+### Install with uv
 ```bash
-pip install requests pandas matplotlib
+# Install uv if you haven't already
+pip install uv
+
+# Install dependencies
+uv sync
 ```
+
+### Core Dependencies
+The project requires:
+- `requests` - For API calls
+- `pandas` - For data processing
+- `matplotlib` - For visualization
+- `pyyaml` - For configuration files
+- `python-box` - For easy config access
 
 ### Optional Dependencies
 ```bash
 # For Meteostat provider
-pip install meteostat
+uv add meteostat
 
 # For python-weather provider
-pip install python-weather
-```
-
-### All Dependencies
-```bash
-pip install -r requirements.txt
+uv add python-weather
 ```
 
 ## Project Structure
@@ -98,20 +109,17 @@ wetter/
 │   ├── __init__.py
 │   ├── weather_utils.py         # Core abstraction + Open-Meteo implementation
 │   ├── weather_providers.py     # Additional weather provider implementations
-│   ├── notebook_utils.py        # Common notebook utilities and functions
-│   └── weather.py              # Legacy file (optional)
-├── notebooks/
-│   ├── weather_providers_index.ipynb    # Main index and overview
-│   ├── open_meteo_notebook.ipynb        # Open-Meteo specific examples
-│   ├── meteostat_notebook.ipynb         # Meteostat specific examples
-│   ├── openweathermap_notebook.ipynb    # OpenWeatherMap specific examples
-│   └── provider_comparison_notebook.ipynb # Compare multiple providers
-├── example_usage.py             # Python script examples
-├── weather.ipynb               # Original notebook (legacy)
-├── requirements.txt            # Python dependencies
-├── WEATHER_PROVIDERS.md        # Detailed provider documentation
-├── NATIVE_TYPES_MIGRATION.md  # Documentation of recent updates
-└── README.md                  # This file
+│   └── notebook_utils.py        # Common notebook utilities and functions
+├── weather_providers_index.ipynb    # Main index and overview
+├── open_meteo_notebook.ipynb        # Open-Meteo specific examples
+├── meteostat_notebook.ipynb         # Meteostat specific examples
+├── openweathermap_notebook.ipynb    # OpenWeatherMap specific examples
+├── provider_comparison_notebook.ipynb # Compare multiple providers
+├── weather_config.yaml          # Configuration file
+├── CONFIG_DOCUMENTATION.md      # Configuration guide
+├── pyproject.toml               # uv project configuration
+├── uv.lock                      # uv lock file
+└── README.md                    # This file
 ```
 
 ## Standard Data Format
@@ -129,12 +137,13 @@ All providers return data in a consistent pandas DataFrame with these columns:
 ### Provider Factory Pattern
 
 ```python
-from example_usage import create_provider_factory
+# Configuration-based provider creation
+from utilities.notebook_utils import load_config
+from utilities.weather_utils import OpenMeteoWeatherDataProvider
+from utilities.weather_providers import MeteostatProvider
 
-# Create providers dynamically
-provider = create_provider_factory('open-meteo')
-# or with API key
-provider = create_provider_factory('openweathermap', api_key='your_key')
+config = load_config()
+# Create providers as needed based on configuration
 ```
 
 ### Switching Providers Easily
@@ -165,11 +174,39 @@ for provider in providers:
         print(f"{provider.__class__.__name__}: Error - {e}")
 ```
 
+## Configuration System ⚙️
+
+The project now uses a YAML-based configuration system for easy management:
+
+- **`weather_config.yaml`**: Central configuration file with settings
+- **python-box**: Easy dot-notation access to configuration values
+- **Location management**: Set latitude, longitude, and location name
+- **Parameter configuration**: Define weather parameters per provider
+- **Visualization settings**: Colors, figure sizes, styling preferences
+- **API key management**: Secure storage for required API keys
+
+### Configuration-Based Usage
+
+```python
+from utilities.notebook_utils import load_config, get_location_info, get_date_range
+
+# Load configuration
+config = load_config()
+
+# Extract configured values
+latitude, longitude, location_name = get_location_info(config)
+start_date, end_date = get_date_range(config)
+
+print(f"Fetching weather for {location_name}")
+# Now use these values with any provider...
+```
+
+See `CONFIG_DOCUMENTATION.md` for detailed configuration instructions.
+
 ## Documentation
 
-- **[WEATHER_PROVIDERS.md](WEATHER_PROVIDERS.md)**: Comprehensive documentation for all weather providers
-- **[example_usage.py](example_usage.py)**: Complete examples and demos
-- **[weather.ipynb](weather.ipynb)**: Interactive Jupyter notebook
+- **[CONFIG_DOCUMENTATION.md](CONFIG_DOCUMENTATION.md)**: Complete configuration guide
+- **Jupyter Notebooks**: Interactive examples for each provider
 
 ## API Keys
 
@@ -195,8 +232,8 @@ This project is open source. Please check individual weather API terms of servic
 
 ## Troubleshooting
 
-- **Import errors**: Install required packages (`pip install meteostat` or `pip install python-weather`)
-- **API errors**: Verify API keys and check rate limits
+- **Import errors**: Install required packages (`uv add meteostat` or `uv add python-weather`)
+- **API errors**: Verify API keys in `weather_config.yaml` and check rate limits
 - **Missing data**: Some providers have geographic or temporal limitations
 
-For more detailed troubleshooting, see [WEATHER_PROVIDERS.md](WEATHER_PROVIDERS.md).
+For detailed configuration help, see [CONFIG_DOCUMENTATION.md](CONFIG_DOCUMENTATION.md).

@@ -1,0 +1,68 @@
+# Weather Data Configuration
+location:
+  latitude: 52.52
+  longitude: 13.41
+  name: "Berlin, Germany"
+
+# Date range for weather data
+date_range:
+  start_date: "2024-01-01"
+  end_date: "2024-01-07"
+
+# Available weather parameters for different providers
+weather_parameters:
+  # Open-Meteo parameters
+  open_meteo:
+    - temperature_2m
+    - relative_humidity_2m
+    - wind_speed_10m
+    - wind_direction_10m
+    - precipitation
+    - pressure_msl
+    - cloud_cover
+    - visibility
+  
+  # Meteostat parameters
+  meteostat:
+    - temp
+    - rhum
+    - wspd
+    - wdir
+    - prcp
+    - pres
+    - tsun
+  
+  # OpenWeatherMap parameters (will be mapped internally)
+  openweathermap:
+    - temperature
+    - humidity
+    - wind_speed
+    - wind_direction
+    - precipitation
+    - pressure
+    - clouds
+    - visibility
+
+# API Keys (add your keys here)
+api_keys:
+  openweathermap: "your_openweathermap_api_key_here"
+  weatherapi: "your_weatherapi_key_here"
+  tomorrow_io: "your_tomorrow_io_api_key_here"
+
+# Visualization settings
+visualization:
+  figure_size:
+    width: 12
+    height: 6
+  colors:
+    temperature: "#FF6B6B"
+    humidity: "#4ECDC4"
+    wind_speed: "#45B7D1"
+    precipitation: "#96CEB4"
+    pressure: "#FECA57"
+  
+# Notebook settings
+notebook:
+  display_warnings: false
+  auto_plot: true
+  max_data_points: 1000
