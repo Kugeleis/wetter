@@ -7,7 +7,7 @@ Requires an API key with a generous free tier.
 
 import requests
 import pandas as pd
-from datetime import datetime
+from datetime import datetime, timedelta
 from typing import Any
 from ..core import WeatherDataProvider, APIKeyError
 
@@ -86,7 +86,7 @@ class WeatherAPIProvider(WeatherDataProvider):
                         if "hour" in day:
                             all_data.extend(day["hour"])
                 
-                current_date += datetime.timedelta(days=1)
+                current_date += timedelta(days=1)
             except requests.exceptions.RequestException as e:
                 raise requests.exceptions.RequestException(f"WeatherAPI request error: {e}") from e
         

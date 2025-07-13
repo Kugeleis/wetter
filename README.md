@@ -64,11 +64,11 @@ df = provider.process_weather_data(raw_data, ["temperature_2m"])
 
 ```python
 # Load configuration
-from utilities.notebook_utils import load_config, get_location_info, get_date_range
+from utilities.configuration import load_config, get_location_info, get_date_range
 config = load_config()
 
 # Compare data from multiple sources
-# See provider_comparison_notebook.ipynb for detailed examples
+# See provider_comparison.ipynb for detailed examples
 ```
 
 ## Installation
@@ -109,12 +109,12 @@ wetter/
 │   ├── __init__.py
 │   ├── weather_utils.py         # Core abstraction + Open-Meteo implementation
 │   ├── weather_providers.py     # Additional weather provider implementations
-│   └── notebook_utils.py        # Common notebook utilities and functions
+│   └── configuration.py        # Configuration loading and utilities
 ├── weather_providers_index.ipynb    # Main index and overview
-├── open_meteo_notebook.ipynb        # Open-Meteo specific examples
-├── meteostat_notebook.ipynb         # Meteostat specific examples
-├── openweathermap_notebook.ipynb    # OpenWeatherMap specific examples
-├── provider_comparison_notebook.ipynb # Compare multiple providers
+├── open_meteo.ipynb        # Open-Meteo specific examples
+├── meteostat.ipynb         # Meteostat specific examples  
+├── openweathermap.ipynb    # OpenWeatherMap specific examples
+├── provider_comparison.ipynb # Compare multiple providers
 ├── weather_config.yaml          # Configuration file
 ├── CONFIG_DOCUMENTATION.md      # Configuration guide
 ├── pyproject.toml               # uv project configuration
@@ -138,9 +138,8 @@ All providers return data in a consistent pandas DataFrame with these columns:
 
 ```python
 # Configuration-based provider creation
-from utilities.notebook_utils import load_config
-from utilities.weather_utils import OpenMeteoWeatherDataProvider
-from utilities.weather_providers import MeteostatProvider
+from utilities.configuration import load_config
+from utilities.providers import OpenMeteoWeatherDataProvider, MeteostatProvider
 
 config = load_config()
 # Create providers as needed based on configuration
@@ -188,7 +187,7 @@ The project now uses a YAML-based configuration system for easy management:
 ### Configuration-Based Usage
 
 ```python
-from utilities.notebook_utils import load_config, get_location_info, get_date_range
+from utilities.configuration import load_config, get_location_info, get_date_range
 
 # Load configuration
 config = load_config()
@@ -206,7 +205,7 @@ See `CONFIG_DOCUMENTATION.md` for detailed configuration instructions.
 ## Documentation
 
 - **[CONFIG_DOCUMENTATION.md](CONFIG_DOCUMENTATION.md)**: Complete configuration guide
-- **Jupyter Notebooks**: Interactive examples for each provider
+- **Interactive Examples**: Interactive examples for each provider
 
 ## API Keys
 

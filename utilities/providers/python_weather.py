@@ -126,8 +126,18 @@ class PythonWeatherProvider(WeatherDataProvider):
                 if 'hourly' in forecast and forecast['hourly']:
                     # Process hourly data
                     for hourly in forecast['hourly']:
+                        try:
+                            # Handle time conversion more robustly
+                            time_val = hourly.get('time', forecast.get('date'))
+                            if time_val:
+                                hour_time = pd.to_datetime(time_val)
+                            else:
+                                hour_time = pd.to_datetime(datetime.now())
+                        except (ValueError, TypeError):
+                            hour_time = pd.to_datetime(datetime.now())
+                        
                         hour_data = {
-                            'time': pd.to_datetime(hourly.get('time', forecast['date'])),
+                            'time': hour_time,
                             'temperature_2m': hourly.get('temperature'),
                             'relative_humidity_2m': hourly.get('humidity'),
                             'wind_speed_10m': hourly.get('wind_speed'),
@@ -137,8 +147,18 @@ class PythonWeatherProvider(WeatherDataProvider):
                         processed_data.append(hour_data)
                 else:
                     # Process daily data as single point
+                    try:
+                        # Handle date conversion more robustly
+                        date_val = forecast.get('date')
+                        if date_val:
+                            daily_time = pd.to_datetime(date_val)
+                        else:
+                            daily_time = pd.to_datetime(datetime.now())
+                    except (ValueError, TypeError):
+                        daily_time = pd.to_datetime(datetime.now())
+                    
                     daily_data = {
-                        'time': pd.to_datetime(forecast['date']),
+                        'time': daily_time,
                         'temperature_2m': forecast.get('temperature'),
                         'description': forecast.get('description')
                     }

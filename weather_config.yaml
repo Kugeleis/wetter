@@ -61,8 +61,8 @@ visualization:
     precipitation: "#96CEB4"
     pressure: "#FECA57"
   
-# Notebook settings
-notebook:
+# Display settings
+display:
   display_warnings: false
   auto_plot: true
   max_data_points: 1000
