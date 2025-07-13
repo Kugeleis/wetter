@@ -96,14 +96,22 @@ pip install -r requirements.txt
 wetter/
 ├── utilities/
 │   ├── __init__.py
-│   ├── weather_utils.py      # Core abstraction + Open-Meteo implementation
-│   ├── weather_providers.py  # Additional weather provider implementations
-│   └── weather.py           # Legacy file (optional)
-├── example_usage.py          # Usage examples and demos
-├── weather.ipynb            # Jupyter notebook for interactive use
-├── requirements.txt         # Python dependencies
-├── WEATHER_PROVIDERS.md     # Detailed provider documentation
-└── README.md               # This file
+│   ├── weather_utils.py         # Core abstraction + Open-Meteo implementation
+│   ├── weather_providers.py     # Additional weather provider implementations
+│   ├── notebook_utils.py        # Common notebook utilities and functions
+│   └── weather.py              # Legacy file (optional)
+├── notebooks/
+│   ├── weather_providers_index.ipynb    # Main index and overview
+│   ├── open_meteo_notebook.ipynb        # Open-Meteo specific examples
+│   ├── meteostat_notebook.ipynb         # Meteostat specific examples
+│   ├── openweathermap_notebook.ipynb    # OpenWeatherMap specific examples
+│   └── provider_comparison_notebook.ipynb # Compare multiple providers
+├── example_usage.py             # Python script examples
+├── weather.ipynb               # Original notebook (legacy)
+├── requirements.txt            # Python dependencies
+├── WEATHER_PROVIDERS.md        # Detailed provider documentation
+├── NATIVE_TYPES_MIGRATION.md  # Documentation of recent updates
+└── README.md                  # This file
 ```
 
 ## Standard Data Format
