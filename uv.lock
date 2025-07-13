@@ -437,6 +437,20 @@ wheels = [
 ]
 
 [[package]]
+name = "meteostat"
+version = "1.7.4"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "numpy" },
+    { name = "pandas" },
+    { name = "pytz" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/78/ab/3e7fc64d97cc6cb546efee26285a00be05a935b2b6ac18b4d27a2529705b/meteostat-1.7.4.tar.gz", hash = "sha256:715f9af15e854570ee7ba594e1bc4c396d95f85344d7f82c0acaa0a30585a3e3", size = 20661, upload-time = "2025-06-22T09:32:51.808Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/66/db/e86dacee79f8909107cab893982acd803837ce627a09c34e836af156a96a/meteostat-1.7.4-py3-none-any.whl", hash = "sha256:abb6603ff91afaf21907401dfb07b2682e992f8df8efbacdc73b08a534fc7c75", size = 33227, upload-time = "2025-06-22T09:32:49.96Z" },
+]
+
+[[package]]
 name = "nest-asyncio"
 version = "1.6.0"
 source = { registry = "https://pypi.org/simple" }
@@ -885,14 +899,9 @@ version = "0.1.0"
 source = { virtual = "." }
 dependencies = [
     { name = "matplotlib" },
+    { name = "meteostat" },
     { name = "pandas" },
     { name = "requests" },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "ipykernel" },
-    { name = "ruff" },
 ]
 
 [package.dev-dependencies]
@@ -903,13 +912,11 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "ipykernel", marker = "extra == 'dev'" },
     { name = "matplotlib" },
+    { name = "meteostat", specifier = ">=1.7.4" },
     { name = "pandas" },
     { name = "requests" },
-    { name = "ruff", marker = "extra == 'dev'" },
 ]
-provides-extras = ["dev"]
 
 [package.metadata.requires-dev]
 dev = [

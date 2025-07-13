@@ -1,0 +1,27 @@
+# Weather Data Provider Dependencies
+# 
+# Core dependencies (always required)
+requests>=2.25.0
+pandas>=1.3.0
+matplotlib>=3.3.0
+
+# Optional dependencies for specific providers
+# Install only what you need:
+
+# For Meteostat provider
+# pip install meteostat
+meteostat>=1.6.0
+
+# For python-weather provider  
+# pip install python-weather
+python-weather>=1.0.0
+
+# Note: The following providers require API keys:
+# - OpenWeatherMapProvider: Register at https://openweathermap.org/api
+# - TomorrowIOProvider: Register at https://tomorrow.io
+# - WeatherAPIProvider: Register at https://weatherapi.com
+
+# Development dependencies
+pytest>=6.0.0
+black>=21.0.0
+mypy>=0.800
