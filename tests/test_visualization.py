@@ -8,7 +8,8 @@ from datetime import datetime
 from unittest.mock import patch, Mock, Mock
 import numpy as np
 
-from utilities.visualization import plot_weather_data, plot_all_parameters, plot_comparison, create_summary_dashboard, _get_parameter_color
+from utilities.plot_factory import plot_weather_data, _get_parameter_color, create_plotter, get_available_plot_types
+from utilities.visualization import plot_all_parameters, plot_comparison, create_summary_dashboard
 
 @pytest.fixture
 def sample_dataframe():
@@ -51,14 +52,20 @@ def test_plot_weather_data(mock_gca, mock_figure, mock_show, sample_dataframe, m
     mock_ax_instance.get_xticklabels.return_value = [Mock()]
     mock_ax_instance.get_xticks.return_value = [Mock()]
 
+    # Test default line plot
     plot_weather_data(sample_dataframe, 'temperature_2m', 'Temperature Plot', 'Temp (°C)', mock_config)
 
     # Verify that figure was called with the right size (allow multiple calls)
     mock_figure.assert_any_call(figsize=(10, 5))
-    mock_show.assert_called_once()
-    mock_ax_instance.spines['top'].set_visible.assert_called_once_with(False)
-    mock_ax_instance.spines['right'].set_visible.assert_called_once_with(False)
-    mock_show.assert_called_once()
+    mock_show.assert_called_with()
+    mock_ax_instance.spines['top'].set_visible.assert_called_with(False)
+    mock_ax_instance.spines['right'].set_visible.assert_called_with(False)
+
+    # Test with different plot types
+    for plot_type in ['scatter', 'bar', 'area', 'step']:
+        mock_show.reset_mock()
+        plot_weather_data(sample_dataframe, 'temperature_2m', 'Test Plot', 'Temp (°C)', plot_type=plot_type)
+        mock_show.assert_called_with()
 
     # Test with column not found
     with patch('builtins.print') as mock_print:
@@ -67,6 +74,11 @@ def test_plot_weather_data(mock_gca, mock_figure, mock_show, sample_dataframe, m
         assert mock_print.call_count == 2
         mock_print.assert_any_call("⚠️  Warning: Column 'non_existent_column' not found in DataFrame")
         mock_print.assert_any_call("Available columns: ['temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'precipitation']")
+
+    # Test with invalid plot type
+    with patch('builtins.print') as mock_print:
+        plot_weather_data(sample_dataframe, 'temperature_2m', 'Title', 'Label', plot_type='invalid')
+        mock_print.assert_called_with("⚠️  Error: Unsupported plot type 'invalid'. Available types: line, scatter, bar, area, step, box, histogram")
 
 @patch('matplotlib.pyplot.show')
 def test_plot_all_parameters(mock_show, sample_dataframe, mock_config):
@@ -139,3 +151,79 @@ def test_get_parameter_color(mock_config):
     # Test with config but no specific color for parameter
     config_no_colors = Box({"visualization": {"figure_size": {"width": 10, "height": 5}}})
     assert _get_parameter_color('temperature_2m', config_no_colors) == "#FF6B6B"
+
+# Factory Pattern Tests
+def test_get_available_plot_types():
+    """Test that get_available_plot_types returns expected plot types."""
+    available_types = get_available_plot_types()
+    expected_types = ['line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram']
+    assert set(available_types) == set(expected_types)
+    assert len(available_types) == len(expected_types)
+
+def test_create_plotter():
+    """Test the factory function for creating plotters."""
+    # Test valid plot types
+    for plot_type in ['line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram']:
+        plotter = create_plotter(plot_type)
+        assert hasattr(plotter, 'plot')
+        assert callable(plotter.plot)
+    
+    # Test case insensitivity
+    plotter = create_plotter('LINE')
+    assert plotter is not None
+    
+    # Test invalid plot type
+    with pytest.raises(ValueError) as excinfo:
+        create_plotter('invalid_type')
+    assert "Unsupported plot type 'invalid_type'" in str(excinfo.value)
+    assert "Available types:" in str(excinfo.value)
+
+@patch('matplotlib.pyplot.show')
+@patch('matplotlib.pyplot.figure')
+def test_plotter_classes(mock_figure, mock_show, sample_dataframe):
+    """Test individual plotter classes."""
+    
+    # Test that each plotter can be instantiated and called
+    plot_types = ['line', 'scatter', 'bar', 'area', 'step']
+    
+    for plot_type in plot_types:
+        plotter = create_plotter(plot_type)
+        
+        # Mock the plotting calls
+        with (
+            patch('matplotlib.pyplot.plot') as mock_plot,
+            patch('matplotlib.pyplot.scatter') as mock_scatter,
+            patch('matplotlib.pyplot.bar') as mock_bar,
+            patch('matplotlib.pyplot.fill_between') as mock_fill,
+            patch('matplotlib.pyplot.step') as mock_step,
+            patch('matplotlib.pyplot.xlabel'),
+            patch('matplotlib.pyplot.ylabel'),
+            patch('matplotlib.pyplot.title'),
+            patch('matplotlib.pyplot.grid'),
+            patch('matplotlib.pyplot.xticks'),
+            patch('matplotlib.pyplot.tight_layout'),
+            patch('matplotlib.pyplot.gca')
+        ):
+            plotter.plot(
+                sample_dataframe,
+                'temperature_2m',
+                'Test Title',
+                'Test Y Label',
+                (10, 6),
+                '#FF0000'
+            )
+            
+            mock_figure.assert_called_with(figsize=(10, 6))
+            
+            # Verify the correct plotting function was called
+            if plot_type == 'line':
+                mock_plot.assert_called_once()
+            elif plot_type == 'scatter':
+                mock_scatter.assert_called_once()
+            elif plot_type == 'bar':
+                mock_bar.assert_called_once()
+            elif plot_type == 'area':
+                mock_fill.assert_called_once()
+                mock_plot.assert_called_once()
+            elif plot_type == 'step':
+                mock_step.assert_called_once()

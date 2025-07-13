@@ -242,7 +242,7 @@ def detect_anomalies(df: pd.DataFrame, parameter: str, threshold_std: float = 3.
     if len(anomalies) > 0:
         anomalies['z_score'] = z_scores[z_scores > threshold_std]
         anomalies['deviation'] = abs(anomalies[parameter] - mean_val)
-        anomalies = anomalies.sort_values('z_score', ascending=False)
+        anomalies = anomalies.sort_values(by='z_score', ascending=False)
     
     return anomalies
 

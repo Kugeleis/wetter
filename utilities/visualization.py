@@ -8,51 +8,7 @@ from various providers with consistent styling and configuration support.
 import pandas as pd
 import matplotlib.pyplot as plt
 from box import Box
-
-
-def plot_weather_data(df: pd.DataFrame, column: str, title: str, y_label: str, config: Box | None = None) -> None:
-    """
-    Plot a weather parameter over time with enhanced styling.
-    
-    Args:
-        df: DataFrame with weather data
-        column: Column name to plot
-        title: Plot title
-        y_label: Y-axis label
-        config: Optional configuration Box object for styling
-    """
-    if column not in df.columns:
-        print(f"⚠️  Warning: Column '{column}' not found in DataFrame")
-        available_cols = [col for col in df.columns if col != 'time']
-        print(f"Available columns: {available_cols}")
-        return
-    
-    # Determine figure size and color from config
-    if config and hasattr(config, 'visualization'):
-        figsize = (
-            config.visualization.figure_size.width,
-            config.visualization.figure_size.height
-        )
-        # Get color based on parameter type
-        color = _get_parameter_color(column, config)
-    else:
-        figsize = (14, 6)
-        color = '#1f77b4'  # Default matplotlib blue
-    
-    plt.figure(figsize=figsize)
-    plt.plot(df['time'], df[column], linewidth=2, alpha=0.8, color=color)
-    plt.xlabel('Time', fontsize=12)
-    plt.ylabel(y_label, fontsize=12)
-    plt.title(title, fontsize=14, fontweight='bold')
-    plt.grid(True, alpha=0.3)
-    plt.xticks(rotation=45)
-    plt.tight_layout()
-    
-    # Add some styling
-    plt.gca().spines['top'].set_visible(False)
-    plt.gca().spines['right'].set_visible(False)
-    
-    plt.show()
+from .plot_factory import _get_parameter_color
 
 
 def plot_all_parameters(df: pd.DataFrame, title: str, config: Box | None = None) -> None:
@@ -278,55 +234,3 @@ def create_summary_dashboard(df: pd.DataFrame, provider_name: str, config: Box |
     
     plt.tight_layout()
     plt.show()
-
-
-def _get_parameter_color(parameter: str, config: Box | None) -> str:
-    """
-    Get color for a weather parameter based on configuration or defaults.
-    
-    Args:
-        parameter: Parameter name
-        config: Configuration Box object
-    
-    Returns:
-        Hex color string
-    """
-    default_colors = {
-        'temperature': '#FF6B6B',
-        'humidity': '#4ECDC4', 
-        'wind_speed': '#45B7D1',
-        'precipitation': '#96CEB4',
-        'pressure': '#FECA57'
-    }
-    
-    # Try to get color from config first
-    if config and hasattr(config, 'visualization') and hasattr(config.visualization, 'colors'):
-        colors = config.visualization.colors
-        
-        # Match parameter to color type
-        param_lower = parameter.lower()
-        if 'temp' in param_lower:
-            return getattr(colors, 'temperature', default_colors['temperature'])
-        elif 'hum' in param_lower:
-            return getattr(colors, 'humidity', default_colors['humidity'])
-        elif 'wind' in param_lower:
-            return getattr(colors, 'wind_speed', default_colors['wind_speed'])
-        elif 'prec' in param_lower or 'rain' in param_lower:
-            return getattr(colors, 'precipitation', default_colors['precipitation'])
-        elif 'pres' in param_lower:
-            return getattr(colors, 'pressure', default_colors['pressure'])
-    
-    # Fall back to default colors
-    param_lower = parameter.lower()
-    if 'temp' in param_lower:
-        return default_colors['temperature']
-    elif 'hum' in param_lower:
-        return default_colors['humidity']
-    elif 'wind' in param_lower:
-        return default_colors['wind_speed']
-    elif 'prec' in param_lower or 'rain' in param_lower:
-        return default_colors['precipitation']
-    elif 'pres' in param_lower:
-        return default_colors['pressure']
-    
-    return '#1f77b4'  # Default matplotlib blue
