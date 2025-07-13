@@ -186,12 +186,150 @@ class HistogramPlotter:
         plt.gca().spines['right'].set_visible(False)
 
 
+class PandasNativePlotter:
+    """Creates plots using pandas native plotting functionality."""
+    
+    def plot(self, df: pd.DataFrame, column: str, title: str, y_label: str, 
+             figsize: tuple[int, int], color: str) -> None:
+        """Create a plot using pandas native plotting."""
+        # Create a subset DataFrame with just time and the target column
+        plot_df = df[['time', column]].copy()
+        plot_df = plot_df.set_index('time')
+        
+        # Create the plot using pandas native plotting
+        ax = plot_df[column].plot(
+            figsize=figsize,
+            color=color,
+            linewidth=2,
+            alpha=0.8,
+            title=title
+        )
+        
+        self._apply_common_styling(ax, title, y_label)
+    
+    def _apply_common_styling(self, ax, title: str, y_label: str) -> None:
+        """Apply common styling to the pandas plot."""
+        ax.set_xlabel('Time', fontsize=12)
+        ax.set_ylabel(y_label, fontsize=12)
+        ax.set_title(title, fontsize=14, fontweight='bold')
+        ax.grid(True, alpha=0.3)
+        ax.tick_params(axis='x', rotation=45)
+        
+        # Style the plot
+        ax.spines['top'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+        
+        plt.tight_layout()
+
+
+class PandasKindPlotter:
+    """Creates plots using pandas native plotting with different 'kind' parameters."""
+    
+    def __init__(self, kind: str):
+        """Initialize with specific pandas plot kind."""
+        self.kind = kind
+        self.valid_kinds = [
+            'line', 'bar', 'barh', 'hist', 'box', 'kde', 'density', 
+            'area', 'pie', 'scatter', 'hexbin'
+        ]
+        
+        if kind not in self.valid_kinds:
+            raise ValueError(f"Invalid pandas plot kind '{kind}'. Valid kinds: {', '.join(self.valid_kinds)}")
+    
+    def plot(self, df: pd.DataFrame, column: str, title: str, y_label: str, 
+             figsize: tuple[int, int], color: str) -> None:
+        """Create a plot using pandas native plotting with specified kind."""
+        # Create a subset DataFrame with just time and the target column
+        plot_df = df[['time', column]].copy()
+        
+        # Handle different plot types
+        if self.kind in ['hist', 'kde', 'density']:
+            # For distribution plots, we don't need time index
+            ax = plot_df[column].plot(
+                kind=self.kind,  # type: ignore
+                figsize=figsize,
+                color=color,
+                alpha=0.7,
+                title=title
+            )
+        elif self.kind == 'box':
+            # Box plots don't support alpha parameter
+            ax = plot_df[column].plot(
+                kind=self.kind,  # type: ignore
+                figsize=figsize,
+                color=color,
+                title=title
+            )
+        elif self.kind in ['pie']:
+            # Pie charts need value counts or aggregation
+            value_counts = plot_df[column].value_counts().head(10)  # Top 10 values
+            ax = value_counts.plot(
+                kind=self.kind,  # type: ignore
+                figsize=figsize,
+                title=title,
+                autopct='%1.1f%%'
+            )
+        elif self.kind in ['scatter', 'hexbin']:
+            # Scatter and hexbin need x and y columns
+            plot_df['time_numeric'] = pd.to_datetime(plot_df['time']).astype('int64') // 10**9  # type: ignore
+            ax = plot_df.plot(
+                kind=self.kind,  # type: ignore
+                x='time_numeric',
+                y=column,
+                figsize=figsize,
+                color=color,
+                alpha=0.6,
+                title=title
+            )
+        else:
+            # For time series plots, set time as index
+            plot_df = plot_df.set_index('time')
+            ax = plot_df[column].plot(
+                kind=self.kind,  # type: ignore
+                figsize=figsize,
+                color=color,
+                alpha=0.7,
+                title=title
+            )
+        
+        self._apply_common_styling(ax, title, y_label)
+    
+    def _apply_common_styling(self, ax, title: str, y_label: str) -> None:
+        """Apply common styling to the pandas plot."""
+        if self.kind not in ['pie']:  # Pie charts don't need typical axis labels
+            if self.kind in ['hist', 'kde', 'density']:
+                ax.set_xlabel('Value', fontsize=12)
+                ax.set_ylabel('Frequency/Density', fontsize=12)
+            elif self.kind == 'box':
+                ax.set_ylabel(y_label, fontsize=12)
+            else:
+                ax.set_xlabel('Time', fontsize=12)
+                ax.set_ylabel(y_label, fontsize=12)
+        
+        ax.set_title(title, fontsize=14, fontweight='bold')
+        
+        if self.kind not in ['pie', 'box']:
+            ax.grid(True, alpha=0.3)
+        
+        if self.kind not in ['hist', 'box', 'pie', 'kde', 'density']:
+            ax.tick_params(axis='x', rotation=45)
+        
+        # Style the plot
+        ax.spines['top'].set_visible(False)
+        ax.spines['right'].set_visible(False)
+        
+        plt.tight_layout()
+
+
 def create_plotter(plot_type: str) -> PlotterProtocol:
     """
     Factory function to create appropriate plotter based on plot type.
     
     Args:
-        plot_type: Type of plot ('line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram')
+        plot_type: Type of plot ('line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram', 
+                                 'pandas', 'pandas_line', 'pandas_bar', 'pandas_hist', 
+                                 'pandas_box', 'pandas_kde', 'pandas_area', 'pandas_scatter', 
+                                 'pandas_pie', 'pandas_hexbin', 'pandas_barh', 'pandas_density')
     
     Returns:
         Plotter instance implementing PlotterProtocol
@@ -200,13 +338,28 @@ def create_plotter(plot_type: str) -> PlotterProtocol:
         ValueError: If plot_type is not supported
     """
     plotters = {
+        # Matplotlib-based plotters
         'line': LinePlotter(),
         'scatter': ScatterPlotter(), 
         'bar': BarPlotter(),
         'area': AreaPlotter(),
         'step': StepPlotter(),
         'box': BoxPlotter(),
-        'histogram': HistogramPlotter()
+        'histogram': HistogramPlotter(),
+        
+        # Pandas native plotters
+        'pandas': PandasNativePlotter(),
+        'pandas_line': PandasKindPlotter('line'),
+        'pandas_bar': PandasKindPlotter('bar'),
+        'pandas_barh': PandasKindPlotter('barh'),
+        'pandas_hist': PandasKindPlotter('hist'),
+        'pandas_box': PandasKindPlotter('box'),
+        'pandas_kde': PandasKindPlotter('kde'),
+        'pandas_density': PandasKindPlotter('density'),
+        'pandas_area': PandasKindPlotter('area'),
+        'pandas_pie': PandasKindPlotter('pie'),
+        'pandas_scatter': PandasKindPlotter('scatter'),
+        'pandas_hexbin': PandasKindPlotter('hexbin')
     }
     
     if plot_type.lower() not in plotters:
@@ -223,7 +376,14 @@ def get_available_plot_types() -> list[str]:
     Returns:
         List of supported plot type names
     """
-    return ['line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram']
+    return [
+        # Matplotlib-based
+        'line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram',
+        # Pandas native
+        'pandas', 'pandas_line', 'pandas_bar', 'pandas_barh', 'pandas_hist', 
+        'pandas_box', 'pandas_kde', 'pandas_density', 'pandas_area', 
+        'pandas_pie', 'pandas_scatter', 'pandas_hexbin'
+    ]
 
 
 def _get_parameter_color(parameter: str, config: Box | None) -> str:
@@ -374,35 +534,125 @@ def plot_weather_data_comparison(df: pd.DataFrame, column: str, title: str, y_la
             # Set current subplot
             plt.sca(axes[i])
             
-            # Create plot based on type
-            if plot_type == 'line':
-                plt.plot(df['time'], df[column], linewidth=2, alpha=0.8, color=color)
-            elif plot_type == 'scatter':
-                plt.scatter(df['time'], df[column], alpha=0.6, color=color, s=30)
-            elif plot_type == 'bar':
-                plt.bar(df['time'], df[column], alpha=0.7, color=color, width=0.8)
-            elif plot_type == 'area':
-                plt.fill_between(df['time'], df[column], 0, alpha=0.5, color=color)  # type: ignore
-                plt.plot(df['time'], df[column], linewidth=1.5, color=color)
-            elif plot_type == 'step':
-                plt.step(df['time'], df[column], linewidth=2, alpha=0.8, color=color, where='post')
-            elif plot_type == 'histogram':
-                plt.hist(df[column].dropna(), bins=15, alpha=0.7, color=color, edgecolor='black')
-                plt.xlabel('Value')
-                plt.ylabel('Frequency')
+            # Use factory pattern for consistency
+            if plot_type.startswith('pandas'):
+                # For pandas plots, use the factory plotter but capture the axis
+                try:
+                    # Save current axis
+                    current_ax = axes[i]
+                    
+                    # Temporarily create a subplot for the plotter
+                    plt.sca(current_ax)
+                    
+                    # Create a minimal subplot for pandas to use
+                    if plot_type in ['pandas_hist', 'pandas_kde', 'pandas_density', 'pandas_box', 'pandas_pie']:
+                        # For distribution plots, use series plot
+                        plot_df = df[[column]].copy()
+                        if plot_type == 'pandas_box':
+                            # Box plots don't support alpha parameter
+                            ax = plot_df[column].plot(
+                                kind='box',  # type: ignore
+                                ax=current_ax,
+                                color=color,
+                                title=f'{plot_type.replace("_", " ").title()} Plot'
+                            )
+                        else:
+                            ax = plot_df[column].plot(
+                                kind=plot_type.replace('pandas_', ''),  # type: ignore
+                                ax=current_ax,
+                                color=color,
+                                alpha=0.7,
+                                title=f'{plot_type.replace("_", " ").title()} Plot'
+                            )
+                    else:
+                        # For time series plots
+                        plot_df = df[['time', column]].copy()
+                        plot_df = plot_df.set_index('time')
+                        if plot_type == 'pandas_box':
+                            # Box plots don't support alpha parameter
+                            ax = plot_df[column].plot(
+                                kind='box',  # type: ignore
+                                ax=current_ax,
+                                color=color,
+                                title=f'{plot_type.replace("_", " ").title()} Plot'
+                            )
+                        else:
+                            ax = plot_df[column].plot(
+                                kind=plot_type.replace('pandas_', '') if plot_type != 'pandas' else 'line',  # type: ignore
+                                ax=current_ax,
+                                color=color,
+                                alpha=0.7,
+                                title=f'{plot_type.replace("_", " ").title()} Plot'
+                            )
+                    
+                    # Apply styling
+                    if plot_type not in ['pandas_hist', 'pandas_kde', 'pandas_density', 'pandas_pie']:
+                        ax.set_xlabel('Time')
+                        ax.set_ylabel(y_label)
+                        ax.tick_params(axis='x', rotation=45)
+                    else:
+                        ax.set_xlabel('Value')
+                        ax.set_ylabel('Frequency/Density')
+                    
+                    ax.grid(True, alpha=0.3)
+                    ax.spines['top'].set_visible(False)
+                    ax.spines['right'].set_visible(False)
+                    
+                except Exception as e:
+                    print(f"⚠️  Error creating {plot_type} plot: {e}")
+                    # Fallback to matplotlib plotting
+                    plt.sca(axes[i])
+                    plt.plot(df['time'], df[column], linewidth=2, alpha=0.8, color=color)
+                    plt.title(f'{plot_type.title()} Plot (Fallback)', fontsize=12)
+                    plt.xlabel('Time')
+                    plt.ylabel(y_label)
+                    plt.grid(True, alpha=0.3)
+                    plt.tick_params(axis='x', rotation=45)
+                    plt.gca().spines['top'].set_visible(False)
+                    plt.gca().spines['right'].set_visible(False)
             else:
-                raise ValueError(f"Unsupported plot type: {plot_type}")
-            
-            # Apply styling
-            plt.title(f'{plot_type.title()} Plot', fontsize=12)
-            if plot_type != 'histogram':
-                plt.xlabel('Time')
-                plt.ylabel(y_label)
-            plt.grid(True, alpha=0.3)
-            if plot_type not in ['histogram', 'box']:
-                plt.tick_params(axis='x', rotation=45)
-            plt.gca().spines['top'].set_visible(False)
-            plt.gca().spines['right'].set_visible(False)
+                # Use matplotlib plotting for non-pandas types
+                if plot_type == 'line':
+                    plt.plot(df['time'], df[column], linewidth=2, alpha=0.8, color=color)
+                elif plot_type == 'scatter':
+                    plt.scatter(df['time'], df[column], alpha=0.6, color=color, s=30)
+                elif plot_type == 'bar':
+                    plt.bar(df['time'], df[column], alpha=0.7, color=color, width=0.8)
+                elif plot_type == 'area':
+                    plt.fill_between(df['time'], df[column], 0, alpha=0.5, color=color)  # type: ignore
+                    plt.plot(df['time'], df[column], linewidth=1.5, color=color)
+                elif plot_type == 'step':
+                    plt.step(df['time'], df[column], linewidth=2, alpha=0.8, color=color, where='post')
+                elif plot_type == 'histogram':
+                    plt.hist(df[column].dropna(), bins=15, alpha=0.7, color=color, edgecolor='black')
+                    plt.xlabel('Value')
+                    plt.ylabel('Frequency')
+                elif plot_type == 'box':
+                    # Create box plot by hour
+                    df_with_hour = df.copy()
+                    df_with_hour['hour'] = pd.to_datetime(df['time']).dt.hour  # type: ignore
+                    hourly_data = [df_with_hour[df_with_hour['hour'] == h][column].dropna() 
+                                  for h in sorted(df_with_hour['hour'].unique())]
+                    if hourly_data and any(len(data) > 0 for data in hourly_data):
+                        box_plot = plt.boxplot(hourly_data, patch_artist=True)
+                        for patch in box_plot['boxes']:
+                            patch.set_facecolor(color)
+                            patch.set_alpha(0.7)
+                    plt.xlabel('Hour of Day')
+                    plt.ylabel(y_label)
+                else:
+                    raise ValueError(f"Unsupported plot type: {plot_type}")
+                
+                # Apply styling for matplotlib plots
+                plt.title(f'{plot_type.title()} Plot', fontsize=12)
+                if plot_type != 'histogram':
+                    plt.xlabel('Time')
+                    plt.ylabel(y_label)
+                plt.grid(True, alpha=0.3)
+                if plot_type not in ['histogram', 'box']:
+                    plt.tick_params(axis='x', rotation=45)
+                plt.gca().spines['top'].set_visible(False)
+                plt.gca().spines['right'].set_visible(False)
             
         except ValueError as e:
             print(f"⚠️  Error creating {plot_type} plot: {e}")

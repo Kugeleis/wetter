@@ -73,12 +73,15 @@ def test_plot_weather_data(mock_gca, mock_figure, mock_show, sample_dataframe, m
         # Check that warning message was printed (it prints two messages)
         assert mock_print.call_count == 2
         mock_print.assert_any_call("⚠️  Warning: Column 'non_existent_column' not found in DataFrame")
-        mock_print.assert_any_call("Available columns: ['temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'precipitation']")
-
-    # Test with invalid plot type
-    with patch('builtins.print') as mock_print:
-        plot_weather_data(sample_dataframe, 'temperature_2m', 'Title', 'Label', plot_type='invalid')
-        mock_print.assert_called_with("⚠️  Error: Unsupported plot type 'invalid'. Available types: line, scatter, bar, area, step, box, histogram")
+        mock_print.assert_any_call("Available columns: ['temperature_2m', 'relative_humidity_2m', 'wind_speed_10m', 'precipitation']")        # Test with invalid plot type
+        with patch('builtins.print') as mock_print:
+            plot_weather_data(sample_dataframe, 'temperature_2m', 'Title', 'Label', plot_type='invalid')
+            # Error message now includes pandas plot types, so just check the key parts
+            print_calls = [str(call) for call in mock_print.call_args_list]
+            error_message = print_calls[-1] if print_calls else ""
+            assert "Unsupported plot type 'invalid'" in error_message
+            assert "Available types:" in error_message
+            assert "line, scatter, bar" in error_message
 
 @patch('matplotlib.pyplot.show')
 def test_plot_all_parameters(mock_show, sample_dataframe, mock_config):
@@ -156,8 +159,15 @@ def test_get_parameter_color(mock_config):
 def test_get_available_plot_types():
     """Test that get_available_plot_types returns expected plot types."""
     available_types = get_available_plot_types()
-    expected_types = ['line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram']
+    expected_matplotlib_types = ['line', 'scatter', 'bar', 'area', 'step', 'box', 'histogram']
+    expected_pandas_types = [
+        'pandas', 'pandas_line', 'pandas_bar', 'pandas_barh', 'pandas_hist', 
+        'pandas_box', 'pandas_kde', 'pandas_density', 'pandas_area', 
+        'pandas_pie', 'pandas_scatter', 'pandas_hexbin'
+    ]
+    expected_types = expected_matplotlib_types + expected_pandas_types
     assert set(available_types) == set(expected_types)
+    assert len(available_types) == 19  # 7 matplotlib + 12 pandas types
     assert len(available_types) == len(expected_types)
 
 def test_create_plotter():
