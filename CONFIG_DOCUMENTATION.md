@@ -32,7 +32,7 @@ weather_parameters:
     - relative_humidity_2m
     - wind_speed_10m
     # ... more parameters
-  
+
   meteostat:
     - temp
     - rhum
@@ -70,8 +70,11 @@ notebook:
 
 ```python
 from utilities.notebook_utils import (
-    load_config, get_location_info, get_date_range, 
-    get_provider_parameters, setup_matplotlib_style
+    load_config,
+    get_location_info,
+    get_date_range,
+    get_provider_parameters,
+    setup_matplotlib_style,
 )
 
 # Load configuration
@@ -80,7 +83,7 @@ config = load_config()
 # Extract values with helper functions
 latitude, longitude, location_name = get_location_info(config)
 start_date, end_date = get_date_range(config)
-parameters = get_provider_parameters(config, 'open_meteo')
+parameters = get_provider_parameters(config, "open_meteo")
 
 # Set up matplotlib styling
 setup_matplotlib_style(config)
@@ -102,8 +105,8 @@ api_key = config.api_keys.openweathermap
 
 ```python
 # Get parameters for specific providers
-open_meteo_params = get_provider_parameters(config, 'open_meteo')
-meteostat_params = get_provider_parameters(config, 'meteostat')
+open_meteo_params = get_provider_parameters(config, "open_meteo")
+meteostat_params = get_provider_parameters(config, "meteostat")
 
 # Use in provider calls
 provider = OpenMeteoWeatherDataProvider()
@@ -112,7 +115,7 @@ raw_data = provider.fetch_weather_data(
     longitude=longitude,
     start_date=start_date,
     end_date=end_date,
-    hourly_params=open_meteo_params
+    hourly_params=open_meteo_params,
 )
 ```
 
@@ -201,7 +204,7 @@ latitude = 52.52
 longitude = 13.41
 start_date = "2024-01-01"
 end_date = "2024-01-07"
-params = ['temperature_2m', 'relative_humidity_2m']
+params = ["temperature_2m", "relative_humidity_2m"]
 ```
 
 ### After (Configuration-Driven)
@@ -209,7 +212,7 @@ params = ['temperature_2m', 'relative_humidity_2m']
 config = load_config()
 latitude, longitude, location_name = get_location_info(config)
 start_date, end_date = get_date_range(config)
-params = get_provider_parameters(config, 'open_meteo')
+params = get_provider_parameters(config, "open_meteo")
 ```
 
 ## Dependencies

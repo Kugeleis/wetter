@@ -21,7 +21,7 @@ weather_parameters:
     - pressure_msl
     - cloud_cover
     - visibility
-  
+
   # Meteostat parameters
   meteostat:
     - temp
@@ -31,7 +31,7 @@ weather_parameters:
     - prcp
     - pres
     - tsun
-  
+
   # OpenWeatherMap parameters (will be mapped internally)
   openweathermap:
     - temperature
@@ -60,7 +60,7 @@ visualization:
     wind_speed: "#45B7D1"
     precipitation: "#96CEB4"
     pressure: "#FECA57"
-  
+
 # Display settings
 display:
   display_warnings: false

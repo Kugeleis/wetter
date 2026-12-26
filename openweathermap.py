@@ -26,7 +26,7 @@ def _(mo):
     - ✅ **Global coverage** - Weather data worldwide
     - ✅ **Comprehensive data** - Temperature, humidity, wind, pressure, and more
 
-    **Website**: https://openweathermap.org/  
+    **Website**: https://openweathermap.org/
     **API Documentation**: https://openweathermap.org/api
 
     ## Setup Required
@@ -45,16 +45,16 @@ def _(mo):
 @app.cell
 def _():
     # Import required libraries and load configuration
+    from utilities.analysis import display_data_info
     from utilities.configuration import (
-        load_config,
         get_api_key,
-        get_location_info,
         get_date_range,
+        get_location_info,
         get_provider_parameters,
+        load_config,
         setup_matplotlib_style,
     )
     from utilities.providers import OpenWeatherMapProvider
-    from utilities.analysis import display_data_info
     from utilities.visualization import plot_all_parameters
 
     _config = load_config()
@@ -102,7 +102,9 @@ def _(
     try:
         # Check if API key is configured
         if API_KEY is None:
-            raise ValueError("API key not configured. Please update the API_KEY variable.")
+            raise ValueError(
+                "API key not configured. Please update the API_KEY variable."
+            )
 
         # Create the provider instance
         provider = OpenWeatherMapProvider(api_key=API_KEY)
@@ -126,7 +128,7 @@ def _(
 
         # Display data information
         display_data_info(weather_df, "OpenWeatherMap")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         error_msg = f"OpenWeatherMap error: {e}"
         print(error_msg)
     return (weather_df,)
@@ -138,7 +140,9 @@ def _(plot_all_parameters, weather_df):
     print("📊 Generating OpenWeatherMap data plots...")
 
     if weather_df is None:
-        print("❌ No data available. Configure an API key and check the previous cell output.")
+        print(
+            "❌ No data available. Configure an API key and check the previous cell output."
+        )
     else:
         try:
             # Plot all available parameters
@@ -146,7 +150,7 @@ def _(plot_all_parameters, weather_df):
 
             print("✅ All visualizations generated successfully!")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"❌ Error generating plots: {e}")
 
 

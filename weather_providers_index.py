@@ -29,7 +29,7 @@ def _(mo):
        - Perfect for: Getting started, free usage
 
     2. **[Meteostat](./meteostat_notebook.py)**
-       - ✅ No API key required  
+       - ✅ No API key required
        - ✅ Weather station data
        - ✅ Historical focus
        - Perfect for: Historical analysis, academic research
@@ -50,7 +50,7 @@ def _(mo):
     ### For Beginners
     Start with **Open-Meteo** - no setup required, just run the notebook!
 
-    ### For Developers  
+    ### For Developers
     Try **OpenWeatherMap** for production-ready applications with comprehensive data.
 
     ### For Researchers
@@ -107,22 +107,24 @@ def _():
     # Add utilities to path
     sys.path.append(str(Path.cwd()))
 
-    from utilities.providers import OpenMeteoWeatherDataProvider
+    from utilities.analysis import display_data_info
     from utilities.configuration import (
-        load_config,
-        get_provider_parameters,
-        get_location_info,
         get_date_range,
+        get_location_info,
+        get_provider_parameters,
+        load_config,
         setup_matplotlib_style,
     )
-    from utilities.analysis import display_data_info
+    from utilities.providers import OpenMeteoWeatherDataProvider
 
     # Load configuration
     config = load_config()
 
     print("✅ Configuration loaded successfully!")
     print(f"📍 Location: {config.location.name}")
-    print(f"📅 Date range: {config.date_range.start_date} to {config.date_range.end_date}")
+    print(
+        f"📅 Date range: {config.date_range.start_date} to {config.date_range.end_date}"
+    )
     print(f"⚙️ Available providers: {list(config.weather_parameters.keys())}")
 
     # Set up matplotlib with config preferences
@@ -146,14 +148,20 @@ def _(config, get_date_range, get_location_info, get_provider_parameters):
     print("Configuration Details:")
     print(f"  📍 Location: {location_name} ({latitude}, {longitude})")
     print(f"  📅 Date Range: {start_date} to {end_date}")
-    print(f"  🎨 Figure Size: {config.visualization.figure_size.width}x{config.visualization.figure_size.height}")
+    print(
+        f"  🎨 Figure Size: {config.visualization.figure_size.width}x{config.visualization.figure_size.height}"
+    )
     print(f"  🔧 Auto Plot: {config.display.auto_plot}")
 
     # Show available parameters for each provider
     print("\n📊 Available Parameters by Provider:")
-    for provider_name in config.weather_parameters.keys():
+    for provider_name in config.weather_parameters:
         params = get_provider_parameters(config, provider_name)
-        print(f"  {provider_name}: {params[:3]}..." if len(params) > 3 else f"  {provider_name}: {params}")
+        print(
+            f"  {provider_name}: {params[:3]}..."
+            if len(params) > 3
+            else f"  {provider_name}: {params}"
+        )
     return end_date, latitude, location_name, longitude, start_date
 
 
@@ -176,7 +184,7 @@ def _(
     provider = OpenMeteoWeatherDataProvider()
 
     # Get parameters from config
-    parameters = get_provider_parameters(config, 'open_meteo')
+    parameters = get_provider_parameters(config, "open_meteo")
     print(f"Using parameters from config: {parameters}")
 
     try:
@@ -186,19 +194,19 @@ def _(
             longitude=longitude,
             start_date=start_date,
             end_date=end_date,
-            hourly_params=parameters[:4]  # Use first 4 parameters for demo
+            hourly_params=parameters[:4],  # Use first 4 parameters for demo
         )
-    
+
         # Process the data
         df = provider.process_weather_data(raw_data, parameters[:4])
-    
+
         print(f"✅ Successfully fetched {len(df)} hours of data for {location_name}")
         print(f"📊 Data columns: {df.columns.tolist()}")
-    
+
         # Display basic info
         display_data_info(df, "Open-Meteo Provider (Config-driven)")
-    
-    except Exception as e:
+
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Error testing provider: {e}")
         print("This may be due to network issues or API limitations")
 

@@ -1,0 +1,60 @@
+version: "3"
+
+tasks:
+  install:
+    desc: Install all dependencies
+    cmds:
+    - uv sync
+
+  lint:
+    desc: Run Python and JS linters and formatters check
+    cmds:
+    - uv run ruff check .
+    - uv run ruff format --check .
+
+  format:
+    desc: Auto-format Python and JS code
+    cmds:
+    - uv run ruff check --fix .
+    - uv run ruff format .
+    - task: format:js
+
+  typecheck:
+    desc: Run ty type checker
+    cmds:
+    - uv run ty check app
+
+  test:
+    desc: Run prek checks and all tests with coverage (including E2E)
+    cmds:
+    - uv run prek run --all-files
+    - uv run pytest --cov=app --cov-report=term-missing --cov-fail-under=90
+
+  check:
+    desc: Run all quality gates (lint, typecheck, test) — fails fast
+    cmds:
+    - task: lint
+    - task: typecheck
+    - task: test
+
+  clean:
+    desc: Clean ruff, pytest, uv caches and remove merged local branches
+    cmds:
+    - rm -rf .ruff_cache .pytest_cache .mypy_cache
+    - timeout 10 uv cache clean || true
+    - git branch --merged | grep -v -E "^\*|master|main|develop" | xargs -r git branch -d || true
+
+  bump:
+    desc: Bump application version using bump-my-version (e.g. task bump -- patch)
+    cmds:
+    - uv run bump-my-version bump {{.CLI_ARGS}}
+
+  b-m:
+    desc: Bump minor version using bump-my-version
+    cmds:
+    - uv run bump-my-version bump minor
+
+  b-p:
+    desc: Bump patch version using bump-my-version
+    cmds:
+    - uv run bump-my-version bump patch

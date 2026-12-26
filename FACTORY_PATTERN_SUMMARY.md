@@ -52,19 +52,20 @@ available_types = get_available_plot_types()
 ### **Easy Usage**
 ```python
 # Simple plot type switching
-plot_weather_data(df, 'temperature', 'Title', 'Label', plot_type='scatter')
-plot_weather_data(df, 'temperature', 'Title', 'Label', plot_type='area')
-plot_weather_data(df, 'temperature', 'Title', 'Label', plot_type='histogram')
+plot_weather_data(df, "temperature", "Title", "Label", plot_type="scatter")
+plot_weather_data(df, "temperature", "Title", "Label", plot_type="area")
+plot_weather_data(df, "temperature", "Title", "Label", plot_type="histogram")
 
 # Multi-type comparison
-plot_weather_data_comparison(df, 'temperature', 'Title', 'Label', 
-                           plot_types=['line', 'scatter', 'area'])
+plot_weather_data_comparison(
+    df, "temperature", "Title", "Label", plot_types=["line", "scatter", "area"]
+)
 ```
 
 ### **Robust Error Handling**
 ```python
 # Invalid plot type
-plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='invalid')
+plot_weather_data(df, "temp", "Title", "Label", plot_type="invalid")
 # Output: ⚠️  Error: Unsupported plot type 'invalid'. Available types: line, scatter, bar, area, step, box, histogram
 ```
 

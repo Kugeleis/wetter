@@ -27,11 +27,19 @@ available_types = get_available_plot_types()
 print(f"Available types: {available_types}")
 
 # Create different plot types for the same data
-plot_weather_data(df, 'temperature', 'Temperature Trend', 'Temperature (°C)', plot_type='line')
-plot_weather_data(df, 'temperature', 'Temperature Points', 'Temperature (°C)', plot_type='scatter')
-plot_weather_data(df, 'humidity', 'Humidity Distribution', 'Humidity (%)', plot_type='bar')
-plot_weather_data(df, 'wind_speed', 'Wind Speed Area', 'Speed (m/s)', plot_type='area')
-plot_weather_data(df, 'pressure', 'Pressure Changes', 'Pressure (hPa)', plot_type='step')
+plot_weather_data(
+    df, "temperature", "Temperature Trend", "Temperature (°C)", plot_type="line"
+)
+plot_weather_data(
+    df, "temperature", "Temperature Points", "Temperature (°C)", plot_type="scatter"
+)
+plot_weather_data(
+    df, "humidity", "Humidity Distribution", "Humidity (%)", plot_type="bar"
+)
+plot_weather_data(df, "wind_speed", "Wind Speed Area", "Speed (m/s)", plot_type="area")
+plot_weather_data(
+    df, "pressure", "Pressure Changes", "Pressure (hPa)", plot_type="step"
+)
 ```
 
 ### Comparison of Multiple Plot Types
@@ -42,10 +50,10 @@ from utilities.visualization import plot_weather_data_comparison
 # Create a comparison view with multiple plot types
 plot_weather_data_comparison(
     df=weather_df,
-    column='temperature',
-    title='Temperature Analysis',
-    y_label='Temperature (°C)',
-    plot_types=['line', 'scatter', 'area']
+    column="temperature",
+    title="Temperature Analysis",
+    y_label="Temperature (°C)",
+    plot_types=["line", "scatter", "area"],
 )
 ```
 
@@ -55,25 +63,27 @@ plot_weather_data_comparison(
 from box import Box
 
 # Configuration with custom styling
-config = Box({
-    'visualization': {
-        'figure_size': {'width': 16, 'height': 8},
-        'colors': {
-            'temperature': '#FF6B6B',
-            'humidity': '#4ECDC4',
-            'wind_speed': '#45B7D1'
+config = Box(
+    {
+        "visualization": {
+            "figure_size": {"width": 16, "height": 8},
+            "colors": {
+                "temperature": "#FF6B6B",
+                "humidity": "#4ECDC4",
+                "wind_speed": "#45B7D1",
+            },
         }
     }
-})
+)
 
 # Use with configuration
 plot_weather_data(
     df=df,
-    column='temperature',
-    title='Temperature with Custom Styling',
-    y_label='Temperature (°C)',
+    column="temperature",
+    title="Temperature with Custom Styling",
+    y_label="Temperature (°C)",
     config=config,
-    plot_type='area'
+    plot_type="area",
 )
 ```
 
@@ -85,14 +95,20 @@ The implementation uses a factory pattern with the following components:
 Defines the interface that all plotters must implement:
 ```python
 class PlotterProtocol(Protocol):
-    def plot(self, df: pd.DataFrame, column: str, title: str, y_label: str, 
-             figsize: tuple[int, int], color: str) -> None:
-        ...
+    def plot(
+        self,
+        df: pd.DataFrame,
+        column: str,
+        title: str,
+        y_label: str,
+        figsize: tuple[int, int],
+        color: str,
+    ) -> None: ...
 ```
 
 ### 2. Concrete Plotter Classes
 - `LinePlotter` - Creates line plots
-- `ScatterPlotter` - Creates scatter plots  
+- `ScatterPlotter` - Creates scatter plots
 - `BarPlotter` - Creates bar charts
 - `AreaPlotter` - Creates area plots
 - `StepPlotter` - Creates step plots
@@ -106,7 +122,7 @@ def create_plotter(plot_type: str) -> PlotterProtocol:
 ### 4. Enhanced Main Function
 The `plot_weather_data` function now accepts a `plot_type` parameter:
 ```python
-def plot_weather_data(df: pd.DataFrame, column: str, title: str, y_label: str, 
+def plot_weather_data(df: pd.DataFrame, column: str, title: str, y_label: str,
                      config: Box | None = None, plot_type: str = 'line') -> None:
 ```
 
@@ -125,11 +141,11 @@ The factory pattern includes robust error handling:
 
 ```python
 # Invalid plot type
-plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='invalid')
+plot_weather_data(df, "temp", "Title", "Label", plot_type="invalid")
 # Output: ⚠️  Error: Unsupported plot type 'invalid'. Available types: line, scatter, bar, area, step
 
 # Missing column
-plot_weather_data(df, 'missing_column', 'Title', 'Label')
+plot_weather_data(df, "missing_column", "Title", "Label")
 # Output: ⚠️  Warning: Column 'missing_column' not found in DataFrame
 ```
 

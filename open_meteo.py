@@ -46,9 +46,15 @@ def _():
     # Add utilities to path
     sys.path.append(str(Path.cwd()))
 
-    from utilities.providers.open_meteo import OpenMeteoWeatherDataProvider
-    from utilities.configuration import load_config, setup_matplotlib_style, get_provider_parameters, get_location_info, get_date_range
     from utilities.analysis import display_data_info
+    from utilities.configuration import (
+        get_date_range,
+        get_location_info,
+        get_provider_parameters,
+        load_config,
+        setup_matplotlib_style,
+    )
+    from utilities.providers.open_meteo import OpenMeteoWeatherDataProvider
     from utilities.visualization import plot_all_parameters
 
     # Load configuration
@@ -58,13 +64,15 @@ def _():
     # Extract configuration values
     latitude, longitude, location_name = get_location_info(config)
     start_date, end_date = get_date_range(config)
-    parameters = get_provider_parameters(config, 'open_meteo')
+    parameters = get_provider_parameters(config, "open_meteo")
 
     print("🌤️ Open-Meteo Weather Data Provider")
     print(f"📍 Location: {location_name}")
     print(f"📅 Date range: {start_date} to {end_date}")
     print(f"📊 Parameters: {parameters}")
-    print(f"🎨 Using figure size: {config.visualization.figure_size.width}x{config.visualization.figure_size.height}")
+    print(
+        f"🎨 Using figure size: {config.visualization.figure_size.width}x{config.visualization.figure_size.height}"
+    )
     return (
         OpenMeteoWeatherDataProvider,
         display_data_info,
@@ -102,7 +110,7 @@ def _(
             longitude=longitude,
             start_date=start_date,
             end_date=end_date,
-            hourly_params=parameters
+            hourly_params=parameters,
         )
 
         # Process the data
@@ -114,7 +122,7 @@ def _(
         # Display basic information about the data
         display_data_info(weather_df, f"Open-Meteo Data for {location_name}")
 
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Error fetching data: {e}")
         print("Please check your internet connection and try again.")
     return (weather_df,)
@@ -134,7 +142,7 @@ def _(plot_all_parameters, weather_df):
 
             print("✅ All visualizations generated successfully!")
 
-        except Exception as e:
+        except Exception as e:  # noqa: BLE001
             print(f"❌ Error generating plots: {e}")
 
 

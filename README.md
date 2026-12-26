@@ -13,7 +13,7 @@ A unified Python interface for accessing weather data from multiple APIs with a 
 ## Supported Weather Providers
 
 | Provider | API Key Required | Package Required | Data Type | Coverage |
-|----------|------------------|------------------|-----------|----------|
+| ---------- | ------------------ | ------------------ | ----------- | ---------- |
 | [Open-Meteo](https://open-meteo.com/) | ❌ No | ❌ No | Historical + Forecast | Global |
 | [Meteostat](https://meteostat.net/) | ❌ No | ✅ `meteostat` | Historical | Global (stations) |
 | [OpenWeatherMap](https://openweathermap.org/) | ✅ Yes (free tier) | ❌ No | All types | Global |
@@ -33,18 +33,20 @@ provider = OpenMeteoWeatherDataProvider()
 
 # Fetch weather data
 raw_data = provider.fetch_weather_data(
-    latitude=52.5244,    # Berlin
+    latitude=52.5244,  # Berlin
     longitude=13.4105,
     start_date="2024-07-01",
     end_date="2024-07-03",
-    hourly_params=["temperature_2m", "relative_humidity_2m", "wind_speed_10m"]
+    hourly_params=["temperature_2m", "relative_humidity_2m", "wind_speed_10m"],
 )
 
 # Process data
-df = provider.process_weather_data(raw_data, ["temperature_2m", "relative_humidity_2m", "wind_speed_10m"])
+df = provider.process_weather_data(
+    raw_data, ["temperature_2m", "relative_humidity_2m", "wind_speed_10m"]
+)
 
 # Visualize data
-plot_weather_data(df, 'temperature_2m', 'Temperature Over Time', 'Temperature (°C)')
+plot_weather_data(df, "temperature_2m", "Temperature Over Time", "Temperature (°C)")
 ```
 
 ### Using API-based Providers
@@ -56,7 +58,9 @@ from utilities.weather_providers import OpenWeatherMapProvider
 provider = OpenWeatherMapProvider(api_key="your_api_key")
 
 # Same interface as other providers
-raw_data = provider.fetch_weather_data(52.5244, 13.4105, "2024-07-01", "2024-07-03", ["temperature_2m"])
+raw_data = provider.fetch_weather_data(
+    52.5244, 13.4105, "2024-07-01", "2024-07-03", ["temperature_2m"]
+)
 df = provider.process_weather_data(raw_data, ["temperature_2m"])
 ```
 
@@ -65,6 +69,7 @@ df = provider.process_weather_data(raw_data, ["temperature_2m"])
 ```python
 # Load configuration
 from utilities.configuration import load_config, get_location_info, get_date_range
+
 config = load_config()
 
 # Compare data from multiple sources
@@ -76,6 +81,7 @@ config = load_config()
 This project uses [uv](https://docs.astral.sh/uv/) for dependency management.
 
 ### Install with uv
+
 ```bash
 # Install uv if you haven't already
 pip install uv
@@ -85,7 +91,9 @@ uv sync
 ```
 
 ### Core Dependencies
+
 The project requires:
+
 - `requests` - For API calls
 - `pandas` - For data processing
 - `matplotlib` - For visualization
@@ -93,6 +101,7 @@ The project requires:
 - `python-box` - For easy config access
 
 ### Optional Dependencies
+
 ```bash
 # For Meteostat provider
 uv add meteostat
@@ -103,7 +112,7 @@ uv add python-weather
 
 ## Project Structure
 
-```
+```text
 wetter/
 ├── utilities/
 │   ├── __init__.py
@@ -130,7 +139,7 @@ All providers return data in a consistent pandas DataFrame with these columns:
 - `time`: Datetime index
 - `temperature_2m`: Temperature at 2m height (°C)
 - `relative_humidity_2m`: Relative humidity (%)
-- `wind_speed_10m`: Wind speed at 10m height (m/s) 
+- `wind_speed_10m`: Wind speed at 10m height (m/s)
 - `precipitation`: Precipitation amount (mm)
 
 ## Examples
@@ -151,11 +160,11 @@ config = load_config()
 ```python
 # Define common parameters
 params = {
-    'latitude': 52.5244,
-    'longitude': 13.4105,
-    'start_date': '2024-07-01',
-    'end_date': '2024-07-03',
-    'hourly_params': ['temperature_2m', 'relative_humidity_2m']
+    "latitude": 52.5244,
+    "longitude": 13.4105,
+    "start_date": "2024-07-01",
+    "end_date": "2024-07-03",
+    "hourly_params": ["temperature_2m", "relative_humidity_2m"],
 }
 
 # Use different providers with same interface
@@ -168,7 +177,7 @@ providers = [
 for provider in providers:
     try:
         raw_data = provider.fetch_weather_data(**params)
-        df = provider.process_weather_data(raw_data, params['hourly_params'])
+        df = provider.process_weather_data(raw_data, params["hourly_params"])
         print(f"{provider.__class__.__name__}: {len(df)} records")
     except Exception as e:
         print(f"{provider.__class__.__name__}: Error - {e}")
@@ -212,9 +221,9 @@ See `CONFIG_DOCUMENTATION.md` for detailed configuration instructions.
 
 To use API-based providers, you'll need to register and obtain API keys:
 
-- **OpenWeatherMap**: https://openweathermap.org/api (free tier: 60 calls/minute)
-- **Tomorrow.io**: https://tomorrow.io (free tier available)
-- **WeatherAPI.com**: https://weatherapi.com (free tier: 1M calls/month)
+- **OpenWeatherMap**: <https://openweathermap.org/api> (free tier: 60 calls/minute)
+- **Tomorrow.io**: <https://tomorrow.io> (free tier available)
+- **WeatherAPI.com**: <https://weatherapi.com> (free tier: 1M calls/month)
 
 ## Contributing
 

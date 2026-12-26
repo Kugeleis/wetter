@@ -6,18 +6,19 @@ providers must implement for consistent behavior across different APIs.
 """
 
 from abc import ABC, abstractmethod
-import pandas as pd
 from typing import Any
+
+import pandas as pd
 
 
 class WeatherDataProvider(ABC):
     """
     Abstract base class for weather data providers.
-    
+
     This class defines the interface that all weather data providers must implement
     to ensure consistent behavior across different weather APIs.
     """
-    
+
     @abstractmethod
     def fetch_weather_data(
         self,
@@ -25,7 +26,7 @@ class WeatherDataProvider(ABC):
         longitude: float,
         start_date: str,
         end_date: str,
-        hourly_params: list[str]
+        hourly_params: list[str],
     ) -> dict[str, Any]:
         """
         Fetches hourly weather data from the weather API.
@@ -44,10 +45,11 @@ class WeatherDataProvider(ABC):
             requests.exceptions.RequestException: If there's an issue with the API request.
             ValueError: If the API returns an error.
         """
-        pass
-    
+
     @abstractmethod
-    def process_weather_data(self, raw_data: dict[str, Any], hourly_params: list[str]) -> pd.DataFrame:
+    def process_weather_data(
+        self, raw_data: dict[str, Any], hourly_params: list[str]
+    ) -> pd.DataFrame:
         """
         Processes the raw API response into a pandas DataFrame.
 
@@ -61,33 +63,27 @@ class WeatherDataProvider(ABC):
         Raises:
             KeyError: If expected keys are missing from the raw data.
         """
-        pass
 
 
 # Common exceptions for weather data providers
 class WeatherDataError(Exception):
     """Base exception for weather data related errors."""
-    pass
 
 
 class APIKeyError(WeatherDataError):
     """Raised when API key is missing or invalid."""
-    pass
 
 
 class LocationError(WeatherDataError):
     """Raised when location coordinates are invalid."""
-    pass
 
 
 class DateRangeError(WeatherDataError):
     """Raised when date range is invalid."""
-    pass
 
 
 class ParameterError(WeatherDataError):
     """Raised when weather parameters are invalid."""
-    pass
 
 
 # Type aliases for better readability

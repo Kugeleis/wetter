@@ -1,4 +1,5 @@
 import marimo
+from box.box import Box
 
 __generated_with = "0.26.1"
 app = marimo.App()
@@ -22,17 +23,17 @@ def _(mo):
 
 @app.cell
 def _():
+    from utilities.analysis import compare_providers
     from utilities.configuration import (
-        load_config,
-        get_location_info,
         get_date_range,
+        get_location_info,
         get_provider_parameters,
+        load_config,
         setup_matplotlib_style,
     )
     from utilities.providers import MeteostatProvider, OpenMeteoWeatherDataProvider
-    from utilities.analysis import compare_providers
 
-    config = load_config()
+    config: Box = load_config()
     setup_matplotlib_style(config)
     latitude, longitude, location_name = get_location_info(config)
     start_date, end_date = get_date_range(config)
@@ -82,7 +83,7 @@ def _(
                 hourly_params=parameters,
             )
             provider_data[name] = provider.process_weather_data(raw_data, parameters)
-        except Exception as error:
+        except Exception as error:  # noqa: BLE001
             print(f"{name}: {error}")
     return (provider_data,)
 

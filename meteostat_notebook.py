@@ -55,18 +55,17 @@ def _():
 
         print(f"✓ Meteostat version {meteostat.__version__} is installed")
 
+    from utilities.analysis import display_data_info
     from utilities.configuration import (
-        load_config,
-        get_provider_parameters,
         get_location_info,
+        load_config,
     )
-    from utilities.providers import MeteostatProvider
     from utilities.plot_factory import (
+        get_available_plot_types,
         plot_weather_data,
         plot_weather_data_comparison,
-        get_available_plot_types,
     )
-    from utilities.analysis import display_data_info
+    from utilities.providers import MeteostatProvider
 
     print(f"📊 Available plot types: {', '.join(get_available_plot_types())}")
     return (
@@ -74,7 +73,6 @@ def _():
         display_data_info,
         get_available_plot_types,
         get_location_info,
-        get_provider_parameters,
         load_config,
         plot_weather_data,
         plot_weather_data_comparison,
@@ -85,7 +83,6 @@ def _():
 def _(
     MeteostatProvider,
     get_location_info,
-    get_provider_parameters,
     load_config,
 ):
     # Load configuration and set up weather provider
@@ -96,9 +93,6 @@ def _(
     # Get location information
     location_latitude, location_longitude, location_name = get_location_info(config)
     print(f"Location: {location_latitude}°N, {location_longitude}°E ({location_name})")
-
-    # Get provider parameters
-    provider_params = get_provider_parameters(config, "meteostat")
 
     # Get date range from configuration
     start_date_str, end_date_str = get_date_range(config)
@@ -147,6 +141,7 @@ def _(
         weather_provider is None,
         mo.md("⚠️ Meteostat provider is unavailable; skipping data fetch and plots."),
     )
+    assert weather_provider is not None
 
     # Fetch and process weather data
     weather_df = None
@@ -161,13 +156,14 @@ def _(
         weather_df = weather_provider.process_weather_data(
             raw_weather_data, parameters_to_fetch
         )
-    except Exception as error:
+    except Exception as error:  # noqa: BLE001
         print(f"❌ Error fetching Meteostat data: {error}")
 
     mo.stop(
         weather_df is None,
         mo.md("⚠️ No Meteostat data available; skipping plots."),
     )
+    assert weather_df is not None
 
     # Display data information using new analysis module
     display_data_info(weather_df, "Meteostat Weather Data")
@@ -177,39 +173,39 @@ def _(
 
     # 1. Traditional line plot
     plot_weather_data(
-        weather_df, 
-        column="temperature_2m", 
+        weather_df,
+        column="temperature_2m",
         title="Temperature Over Time (Line Plot)",
-        y_label="Temperature (°C)", 
-        plot_type="line"
+        y_label="Temperature (°C)",
+        plot_type="line",
     )
 
     # 2. Scatter plot to show data points
     plot_weather_data(
-        weather_df, 
-        column="temperature_2m", 
+        weather_df,
+        column="temperature_2m",
         title="Temperature Data Points (Scatter Plot)",
-        y_label="Temperature (°C)", 
-        plot_type="scatter"
+        y_label="Temperature (°C)",
+        plot_type="scatter",
     )
 
     # 3. Area plot for humidity
     plot_weather_data(
-        weather_df, 
-        column="relative_humidity_2m", 
+        weather_df,
+        column="relative_humidity_2m",
         title="Humidity Distribution (Area Plot)",
-        y_label="Relative Humidity (%)", 
-        plot_type="area"
+        y_label="Relative Humidity (%)",
+        plot_type="area",
     )
 
     # 4. Bar chart for precipitation
     if "precipitation" in weather_df.columns:
         plot_weather_data(
-            weather_df, 
-            column="precipitation", 
+            weather_df,
+            column="precipitation",
             title="Precipitation Levels (Bar Chart)",
-            y_label="Precipitation (mm)", 
-            plot_type="bar"
+            y_label="Precipitation (mm)",
+            plot_type="bar",
         )
 
     # 5. Comparison of multiple plot types for wind speed
@@ -219,7 +215,7 @@ def _(
             column="wind_speed_10m",
             title="Wind Speed Analysis",
             y_label="Wind Speed (m/s)",
-            plot_types=["line", "scatter", "step", "area"]
+            plot_types=["line", "scatter", "step", "area"],
         )
     return (weather_df,)
 
@@ -235,7 +231,7 @@ def _(plot_weather_data, weather_df):
         column="temperature_2m",
         title="Temperature Distribution (Histogram)",
         y_label="Frequency",
-        plot_type="histogram"
+        plot_type="histogram",
     )
 
     # Box plot to show temperature patterns by hour
@@ -244,7 +240,7 @@ def _(plot_weather_data, weather_df):
         column="temperature_2m",
         title="Temperature Patterns by Hour (Box Plot)",
         y_label="Temperature (°C)",
-        plot_type="box"
+        plot_type="box",
     )
 
     print("✅ All visualizations completed using the factory pattern!")
@@ -262,8 +258,14 @@ def _(
 
     # Show all available plot types including pandas
     print(f"📊 All available plot types: {len(get_available_plot_types())} total")
-    print("   Matplotlib-based:", [t for t in get_available_plot_types() if not t.startswith('pandas')])
-    print("   Pandas native:", [t for t in get_available_plot_types() if t.startswith('pandas')])
+    print(
+        "   Matplotlib-based:",
+        [t for t in get_available_plot_types() if not t.startswith("pandas")],
+    )
+    print(
+        "   Pandas native:",
+        [t for t in get_available_plot_types() if t.startswith("pandas")],
+    )
 
     # Test basic pandas plotting
     print("\n🎯 Testing pandas native plots:")
@@ -274,7 +276,7 @@ def _(
         column="temperature_2m",
         title="Temperature - Pandas Native (Default Line)",
         y_label="Temperature (°C)",
-        plot_type="pandas"
+        plot_type="pandas",
     )
 
     # 2. Pandas histogram
@@ -283,7 +285,7 @@ def _(
         column="temperature_2m",
         title="Temperature Distribution - Pandas Histogram",
         y_label="Frequency",
-        plot_type="pandas_hist"
+        plot_type="pandas_hist",
     )
 
     # 3. Pandas area plot
@@ -292,7 +294,7 @@ def _(
         column="temperature_2m",
         title="Temperature - Pandas Area Plot",
         y_label="Temperature (°C)",
-        plot_type="pandas_area"
+        plot_type="pandas_area",
     )
 
     # 4. Compare pandas vs matplotlib versions
@@ -302,7 +304,7 @@ def _(
         column="relative_humidity_2m",
         title="Humidity Analysis - Pandas vs Matplotlib",
         y_label="Relative Humidity (%)",
-        plot_types=["line", "pandas_line", "pandas_area", "histogram"]
+        plot_types=["line", "pandas_line", "pandas_area", "histogram"],
     )
 
     print("✅ Pandas native plotting integration completed!")
@@ -326,7 +328,7 @@ def _(
         column="temperature_2m",
         title="Temperature Time Series - Matplotlib vs Pandas",
         y_label="Temperature (°C)",
-        plot_types=["line", "pandas_line", "pandas_area"]
+        plot_types=["line", "pandas_line", "pandas_area"],
     )
 
     print("\n📊 2. Distribution Analysis:")
@@ -335,7 +337,7 @@ def _(
         column="wind_speed_10m",
         title="Wind Speed Distribution Analysis",
         y_label="Wind Speed / Frequency",
-        plot_types=["histogram", "pandas_hist", "pandas_kde"]
+        plot_types=["histogram", "pandas_hist", "pandas_kde"],
     )
 
     print("\n🎯 3. Individual Pandas Plot Types:")
@@ -347,7 +349,7 @@ def _(
         column="temperature_2m",
         title="Temperature Data - Pandas Bar Chart",
         y_label="Temperature (°C)",
-        plot_type="pandas_bar"
+        plot_type="pandas_bar",
     )
 
     print("\n✅ Pandas plotting integration is fully functional!")
@@ -364,38 +366,38 @@ def _(get_available_plot_types):
     print("🎉 PANDAS NATIVE PLOTTING INTEGRATION COMPLETE!")
     print("=" * 60)
 
-    print(f"\n📊 PLOT FACTORY CAPABILITIES:")
+    print("\n📊 PLOT FACTORY CAPABILITIES:")
     print(f"   ✅ Total plot types available: {len(get_available_plot_types())}")
-    print(f"   📈 Matplotlib-based plots: 7 types")
-    print(f"   🐼 Pandas native plots: 12 types")
+    print("   📈 Matplotlib-based plots: 7 types")
+    print("   🐼 Pandas native plots: 12 types")
 
-    print(f"\n🔧 TECHNICAL ACHIEVEMENTS:")
-    print(f"   ✅ Factory pattern with Protocol interfaces")
-    print(f"   ✅ Module separation (plot_factory.py)")
-    print(f"   ✅ Backward compatibility maintained")
-    print(f"   ✅ Type safety with pandas plotting")
-    print(f"   ✅ Configuration system integration")
-    print(f"   ✅ Error handling for unsupported parameters")
+    print("\n🔧 TECHNICAL ACHIEVEMENTS:")
+    print("   ✅ Factory pattern with Protocol interfaces")
+    print("   ✅ Module separation (plot_factory.py)")
+    print("   ✅ Backward compatibility maintained")
+    print("   ✅ Type safety with pandas plotting")
+    print("   ✅ Configuration system integration")
+    print("   ✅ Error handling for unsupported parameters")
 
-    print(f"\n🧪 TESTING RESULTS:")
-    print(f"   ✅ All 96 tests passing")
-    print(f"   ✅ Pandas plot types validated")
-    print(f"   ✅ Factory pattern fully tested")
-    print(f"   ✅ Notebook integration working")
+    print("\n🧪 TESTING RESULTS:")
+    print("   ✅ All 96 tests passing")
+    print("   ✅ Pandas plot types validated")
+    print("   ✅ Factory pattern fully tested")
+    print("   ✅ Notebook integration working")
 
-    print(f"\n📚 AVAILABLE PANDAS PLOT TYPES:")
-    pandas_types = [t for t in get_available_plot_types() if t.startswith('pandas')]
+    print("\n📚 AVAILABLE PANDAS PLOT TYPES:")
+    pandas_types = [t for t in get_available_plot_types() if t.startswith("pandas")]
     for i, plot_type in enumerate(pandas_types, 1):
         print(f"   {i:2d}. {plot_type}")
 
-    print(f"\n🚀 READY FOR PRODUCTION!")
-    print(f"   The factory pattern now supports both matplotlib and pandas plotting")
-    print(f"   with seamless integration and full backward compatibility!")
+    print("\n🚀 READY FOR PRODUCTION!")
+    print("   The factory pattern now supports both matplotlib and pandas plotting")
+    print("   with seamless integration and full backward compatibility!")
 
-    print(f"\n💡 USAGE EXAMPLES:")
-    print(f"   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='pandas_hist')")
-    print(f"   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='pandas_kde')")  
-    print(f"   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='pandas_area')")
+    print("\n💡 USAGE EXAMPLES:")
+    print("   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='pandas_hist')")
+    print("   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='pandas_kde')")
+    print("   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='pandas_area')")
 
 
 @app.cell
@@ -411,11 +413,11 @@ def _(plot_weather_data, plot_weather_data_comparison, weather_df):
             column="temperature_2m",
             title="Temperature Distribution - Pandas Box Plot (Fixed)",
             y_label="Temperature (°C)",
-            plot_type="pandas_box"
+            plot_type="pandas_box",
         )
         print("✅ SUCCESS: pandas_box plot works correctly!")
-    
-    except Exception as e:
+
+    except Exception as e:  # noqa: BLE001
         print(f"❌ ERROR: pandas_box plot still has issues: {e}")
 
     # Test a few more pandas plot types to make sure they all work
@@ -428,10 +430,10 @@ def _(plot_weather_data, plot_weather_data_comparison, weather_df):
             column="temperature_2m",
             title="Temperature Density - Pandas KDE",
             y_label="Density",
-            plot_type="pandas_kde"
+            plot_type="pandas_kde",
         )
         print("✅ pandas_kde works!")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"⚠️  pandas_kde issue: {e}")
 
     # Test pandas density (alternative to KDE)
@@ -441,19 +443,19 @@ def _(plot_weather_data, plot_weather_data_comparison, weather_df):
             column="relative_humidity_2m",
             title="Humidity Density - Pandas Density",
             y_label="Density",
-            plot_type="pandas_density"
+            plot_type="pandas_density",
         )
         print("✅ pandas_density works!")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"⚠️  pandas_density issue: {e}")
 
     print("\n🎯 Box plot comparison - Matplotlib vs Pandas:")
     plot_weather_data_comparison(
         weather_df,
         column="wind_speed_10m",
-        title="Wind Speed Distribution - Box Plot Comparison", 
+        title="Wind Speed Distribution - Box Plot Comparison",
         y_label="Wind Speed (m/s)",
-        plot_types=["box", "pandas_box", "histogram"]
+        plot_types=["box", "pandas_box", "histogram"],
     )
 
     print("✅ Pandas box plot integration verified and working!")
@@ -469,12 +471,12 @@ def _(get_available_plot_types, plot_weather_data, weather_df):
         plot_weather_data(
             weather_df,
             column="temperature_2m",
-            title="Temperature by Hour - Matplotlib Box Plot", 
+            title="Temperature by Hour - Matplotlib Box Plot",
             y_label="Temperature (°C)",
-            plot_type="box"
+            plot_type="box",
         )
         print("✅ Matplotlib box plot works!")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ Matplotlib box plot error: {e}")
 
     # Test if the box plot is in available types
@@ -485,16 +487,17 @@ def _(get_available_plot_types, plot_weather_data, weather_df):
 
     # Test the create_plotter function directly
     from utilities.plot_factory import create_plotter
+
     try:
         box_plotter = create_plotter("box")
         print(f"✅ create_plotter('box') works: {type(box_plotter)}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ create_plotter('box') error: {e}")
 
     try:
         pandas_box_plotter = create_plotter("pandas_box")
         print(f"✅ create_plotter('pandas_box') works: {type(pandas_box_plotter)}")
-    except Exception as e:
+    except Exception as e:  # noqa: BLE001
         print(f"❌ create_plotter('pandas_box') error: {e}")
 
     print("🔍 Diagnosis complete!")
@@ -526,16 +529,16 @@ def _(
         column="temperature_2m",
         title="Temperature by Hour - Matplotlib Box Plot",
         y_label="Temperature (°C)",
-        plot_type="box"
+        plot_type="box",
     )
 
-    # 2. Individual pandas box plot  
+    # 2. Individual pandas box plot
     plot_weather_data(
         weather_df,
         column="temperature_2m",
         title="Temperature Distribution - Pandas Box Plot",
         y_label="Temperature (°C)",
-        plot_type="pandas_box"
+        plot_type="pandas_box",
     )
 
     # 3. Box plot comparison (the ultimate test!)
@@ -545,7 +548,7 @@ def _(
         column="relative_humidity_2m",
         title="Humidity Analysis - Box Plot Showdown",
         y_label="Relative Humidity (%)",
-        plot_types=["box", "pandas_box", "pandas_hist"]
+        plot_types=["box", "pandas_box", "pandas_hist"],
     )
 
     print("\n🚀 SUCCESS METRICS:")
@@ -558,10 +561,12 @@ def _(
     print("\n💡 USAGE EXAMPLES:")
     print("   # Matplotlib box plot (hourly distribution)")
     print("   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='box')")
-    print("   # Pandas box plot (overall distribution)")  
+    print("   # Pandas box plot (overall distribution)")
     print("   plot_weather_data(df, 'temp', 'Title', 'Label', plot_type='pandas_box')")
     print("   # Compare both in one chart")
-    print("   plot_weather_data_comparison(df, 'temp', 'Title', 'Label', plot_types=['box', 'pandas_box'])")
+    print(
+        "   plot_weather_data_comparison(df, 'temp', 'Title', 'Label', plot_types=['box', 'pandas_box'])"
+    )
 
     print("\n🎯 pandas_box is now fully integrated and ready for production! 🎯")
 
