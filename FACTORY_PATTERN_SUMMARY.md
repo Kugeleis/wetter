@@ -27,8 +27,8 @@
 - ✅ Maintained configuration support across all plot types
 
 ### 4. **Notebook Integration**
-- ✅ Updated `meteostat.ipynb` to demonstrate factory pattern
-- ✅ Updated `provider_comparison.ipynb` with enhanced visualizations
+- ✅ Updated `meteostat_notebook.py` to demonstrate factory pattern
+- ✅ Updated `provider_comparison.py` with enhanced visualizations
 - ✅ Added comprehensive examples showing:
   - Individual plot type usage
   - Multi-type comparisons
@@ -106,8 +106,8 @@ tests/test_visualization.py::test_plotter_classes PASSED                  [100%]
 
 The factory pattern is now actively used in:
 
-1. **`meteostat.ipynb`** - Demonstrates all plot types with weather data
-2. **`provider_comparison.ipynb`** - Shows multi-provider visualization comparisons
+1. **`meteostat_notebook.py`** - Demonstrates all plot types with weather data
+2. **`provider_comparison.py`** - Shows multi-provider visualization comparisons
 
 Both notebooks include:
 - Individual plot type demonstrations

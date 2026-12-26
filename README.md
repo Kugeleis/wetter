@@ -68,7 +68,7 @@ from utilities.configuration import load_config, get_location_info, get_date_ran
 config = load_config()
 
 # Compare data from multiple sources
-# See provider_comparison.ipynb for detailed examples
+# See provider_comparison.py for detailed examples
 ```
 
 ## Installation
@@ -110,11 +110,12 @@ wetter/
 │   ├── weather_utils.py         # Core abstraction + Open-Meteo implementation
 │   ├── weather_providers.py     # Additional weather provider implementations
 │   └── configuration.py        # Configuration loading and utilities
-├── weather_providers_index.ipynb    # Main index and overview
-├── open_meteo.ipynb        # Open-Meteo specific examples
-├── meteostat.ipynb         # Meteostat specific examples  
-├── openweathermap.ipynb    # OpenWeatherMap specific examples
-├── provider_comparison.ipynb # Compare multiple providers
+├── weather_providers_index.py    # Main index and overview (marimo)
+├── open_meteo.py                 # Open-Meteo specific examples (marimo)
+├── meteostat_notebook.py         # Meteostat specific examples (marimo)
+├── openweathermap.py             # OpenWeatherMap specific examples (marimo)
+├── provider_comparison.py        # Compare multiple providers (marimo)
+├── provider_comparison_notebook.py # Minimal provider comparison (marimo)
 ├── weather_config.yaml          # Configuration file
 ├── CONFIG_DOCUMENTATION.md      # Configuration guide
 ├── pyproject.toml               # uv project configuration
